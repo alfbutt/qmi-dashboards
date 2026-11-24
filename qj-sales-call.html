@@ -1116,6 +1116,7 @@
   <button class="mode-tab" id="tab-objections" onclick="switchMode('objections')">🛡 Objection Handler</button>
   <button class="mode-tab" id="tab-modules" onclick="switchMode('modules')">🎓 Modules</button>
   <button class="mode-tab brain-tab" id="tab-brain" onclick="switchMode('brain')">🧠 The Brain</button>
+  <button class="mode-tab" id="tab-history" onclick="switchMode('history')">📁 Past Calls</button>
 </div>
 
 <!-- MAIN LAYOUT -->
@@ -1897,11 +1898,26 @@
         <div style="display:flex;gap:8px">
           <button class="btn btn-ghost brain-new" onclick="liveCopyWrap()" id="live-copywrap">Copy</button>
           <button class="btn btn-ghost brain-new" onclick="liveDownload()">Download transcript</button>
+          <button class="btn btn-gold brain-new" onclick="liveSaveAndNew()">Save &amp; new call</button>
           <button class="btn btn-ghost brain-new" onclick="document.getElementById('live-wrap').hidden=true">Close</button>
         </div>
       </div>
       <div class="bmsg assistant" style="margin:0"><div class="bmsg-body"><div class="bmsg-text" id="live-wrap-text"></div></div></div>
     </div>
+  </div>
+</div>
+
+<!-- PAST CALLS MODE -->
+<div id="mode-history" style="display:none;flex:1;overflow-y:auto;background:var(--bg);padding:24px">
+  <div style="max-width:860px;margin:0 auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:20px;font-weight:700;color:var(--text)">Past Calls</div>
+        <div style="font-size:13px;color:var(--text-muted);margin-top:2px">Transcripts and post-call packs saved on this device.</div>
+      </div>
+      <button class="btn btn-ghost" onclick="historyDeleteAll()" style="font-size:12px;color:var(--text-muted)">Clear all</button>
+    </div>
+    <div id="history-list"></div>
   </div>
 </div>
 
@@ -2398,8 +2414,10 @@
     document.getElementById('mode-modules').style.display = mode === 'modules' ? 'grid' : 'none';
     document.getElementById('mode-brain').style.display = mode === 'brain' ? 'flex' : 'none';
     document.getElementById('mode-live').style.display = mode === 'live' ? 'flex' : 'none';
+    document.getElementById('mode-history').style.display = mode === 'history' ? 'flex' : 'none';
     if (mode === 'brain') setTimeout(() => document.getElementById('brain-input').focus(), 50);
-    ['callflow', 'live', 'objections', 'modules', 'brain'].forEach(k => document.getElementById('tab-' + k).classList.toggle('active', mode === k));
+    if (mode === 'history') renderHistory();
+    ['callflow', 'live', 'objections', 'modules', 'brain', 'history'].forEach(k => document.getElementById('tab-' + k).classList.toggle('active', mode === k));
     if (mode === 'objections' && !objInitialised) { initObjHandler(); objInitialised = true; }
   }
 
@@ -4233,6 +4251,122 @@ ${PACE}
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
+  // ── PAST CALLS ──
+  function _pastGet() { try { return JSON.parse(localStorage.getItem('qj-past-calls') || '[]'); } catch (e) { return []; } }
+  function _pastSave(list) { try { localStorage.setItem('qj-past-calls', JSON.stringify(list)); } catch (e) {} }
+
+  function liveSaveAndNew() {
+    if (live.lines.length || live.wrapText) {
+      const prospect = (document.getElementById('p-name') && document.getElementById('p-name').value.trim()) || 'Unknown prospect';
+      const timerEl = document.getElementById('live-timer');
+      const duration = timerEl ? timerEl.textContent : '—';
+      const record = {
+        id: Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        time: new Date().toLocaleTimeString('en-AU', { hour: '2-digit', minute: '2-digit' }),
+        prospect,
+        offer: currentOffer || 'unknown',
+        duration,
+        transcript: liveTranscriptText(),
+        pack: live.wrapText || '',
+      };
+      const list = _pastGet();
+      list.unshift(record);
+      _pastSave(list);
+      const btn = document.getElementById('tab-history');
+      if (btn) { btn.textContent = '📁 Past Calls (' + list.length + ')'; }
+    }
+    document.getElementById('live-wrap').hidden = true;
+    liveNewCall();
+  }
+
+  function liveNewCall() {
+    liveStopAll();
+    live.lines = [];
+    live.wrapText = '';
+    live.capturing = false;
+    live.state = {};
+    const linesEl = document.getElementById('live-lines');
+    if (linesEl) linesEl.innerHTML = '<div class="live-empty">The conversation will appear here as you talk.</div>';
+    const setupEl = document.getElementById('live-setup');
+    if (setupEl) { setupEl.classList.remove('err'); setupEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div id="live-extnote" style="font-weight:600">⚪ Checking for the Meet captions extension…</div><a class="brain-send live-btn" id="live-dl" href="qj-meet-captions.zip" download style="text-decoration:none;display:none">⬇ Download the Meet extension</a></div>`; }
+    const copilotEl = document.getElementById('live-copilot');
+    if (copilotEl) { const q = document.getElementById('live-questions'); if (q) q.innerHTML = '<div class="live-empty">Suggestions appear after the prospect speaks.</div>'; }
+    ['live-warning', 'live-objection'].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = true; });
+    document.getElementById('live-wrap').hidden = true;
+    document.getElementById('live-start').disabled = false;
+    document.getElementById('live-end').disabled = true;
+    if (document.getElementById('live-timer')) document.getElementById('live-timer').textContent = '00:00';
+    liveSetDot('ls-meet', ''); liveSetDot('ls-mic', ''); liveSetDot('ls-ai', '');
+    document.getElementById('live-beliefs').innerHTML = Object.values(BELIEF_LABELS).map(l => `<span class="lb">${l}</span>`).join('');
+    document.getElementById('live-numbers').innerHTML = Object.values(NUM_LABELS).map(([l]) => `<div class="ln"><div class="ln-k">${l}</div><div class="ln-v none">—</div></div>`).join('');
+    document.getElementById('live-offer').textContent = '—';
+    document.getElementById('live-phase').textContent = '—';
+    const listen = document.getElementById('live-listen'); if (listen) listen.textContent = '';
+    liveCheckExtension();
+  }
+
+  function renderHistory() {
+    const list = _pastGet();
+    const container = document.getElementById('history-list');
+    if (!list.length) {
+      container.innerHTML = '<div style="text-align:center;padding:60px 20px;color:var(--text-muted);font-size:14px">No calls saved yet. Click <strong>Save &amp; new call</strong> after wrapping up a call to log it here.</div>';
+      return;
+    }
+    const offerLabels = { hybrid: 'Hybrid', agency: 'Agency', starter: 'Starter', unknown: '—' };
+    container.innerHTML = list.map((c, i) => `
+      <div style="background:#fff;border:1px solid var(--border);border-radius:14px;margin-bottom:14px;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;flex-wrap:wrap" onclick="this.parentElement.querySelector('.hist-body').toggleAttribute('hidden')">
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:15px;color:var(--text)">${escapeHtml(c.prospect)}</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${c.date} &nbsp;·&nbsp; ${c.time || ''} &nbsp;·&nbsp; ${c.duration} &nbsp;·&nbsp; ${offerLabels[c.offer] || c.offer}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-shrink:0">
+            ${c.pack ? '<span style="background:var(--green-bg);color:var(--green);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px">Post-call pack ✓</span>' : '<span style="background:#FFF3CD;color:#856404;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px">Transcript only</span>'}
+            <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px;color:var(--text-muted)" onclick="event.stopPropagation();historyDelete(${c.id})">Delete</button>
+          </div>
+          <span style="color:var(--text-muted);font-size:12px">▼</span>
+        </div>
+        <div class="hist-body" hidden>
+          ${c.pack ? `<div style="border-top:1px solid var(--border);padding:20px"><div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px">Post-call pack</div><div style="font-size:13px;line-height:1.7;color:var(--text);white-space:pre-wrap">${escapeHtml(c.pack)}</div></div>` : ''}
+          <div style="border-top:1px solid var(--border);padding:20px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)">Transcript</div>
+              <button class="btn btn-ghost" style="font-size:11px;padding:4px 10px" onclick="historyDownload(${i})">⬇ Download</button>
+            </div>
+            <div style="font-family:monospace;font-size:12px;line-height:1.7;color:var(--text-muted);max-height:300px;overflow-y:auto;white-space:pre-wrap;background:var(--bg2);border-radius:8px;padding:14px">${escapeHtml(c.transcript)}</div>
+          </div>
+        </div>
+      </div>`).join('');
+    const btn = document.getElementById('tab-history');
+    if (btn) btn.textContent = '📁 Past Calls (' + list.length + ')';
+  }
+
+  function historyDelete(id) {
+    if (!confirm('Delete this call record? This cannot be undone.')) return;
+    _pastSave(_pastGet().filter(c => c.id !== id));
+    renderHistory();
+  }
+
+  function historyDeleteAll() {
+    if (!confirm('Delete ALL saved calls? This cannot be undone.')) return;
+    _pastSave([]);
+    renderHistory();
+    const btn = document.getElementById('tab-history');
+    if (btn) btn.textContent = '📁 Past Calls';
+  }
+
+  function historyDownload(index) {
+    const list = _pastGet();
+    const c = list[index];
+    if (!c) return;
+    const name = c.prospect.replace(/[^\w-]+/g, '-') || 'call';
+    const content = `CALL: ${c.prospect}\nDATE: ${c.date} ${c.time || ''}\nDURATION: ${c.duration}\nOFFER: ${c.offer}\n\n--- TRANSCRIPT ---\n\n${c.transcript}${c.pack ? '\n\n--- POST-CALL PACK ---\n\n' + c.pack : ''}`;
+    const blob = new Blob([content], { type: 'text/plain' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `call-${name}-${c.date}.txt`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
   // ── INIT ──
   document.getElementById('live-beliefs').innerHTML = Object.values(BELIEF_LABELS).map(l => `<span class="lb">${l}</span>`).join('');
   document.getElementById('live-numbers').innerHTML = Object.values(NUM_LABELS).map(([l]) => `<div class="ln"><div class="ln-k">${l}</div><div class="ln-v none">—</div></div>`).join('');
@@ -4240,6 +4374,7 @@ ${PACE}
   renderOffer();
   recalc();
   syncDynamicText();
+  (function() { const n = _pastGet().length; if (n) { const b = document.getElementById('tab-history'); if (b) b.textContent = '📁 Past Calls (' + n + ')'; } })();
 </script>
 </body>
 </html>
