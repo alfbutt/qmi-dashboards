@@ -9711,11 +9711,12 @@ function parseApptSheet(rows) {
 
   for (let i = dataStart; i < rows.length; i++) {
     const r = rows[i];
-    if (!r || r.length < 7) continue;
+    if (!r || r.length < 3) continue;
+
+    const contactName  = String(r[2]||'').trim();
+    if (!contactName) continue;
 
     const businessName = String(r[6]||'').trim();
-    if (!businessName) continue; // A/B summary rows have no business name in col G
-
     const source       = String(r[3]||'').trim();
     const apptDateRaw  = r[5];
     const showRaw      = String(r[10]||'').trim().toUpperCase();
@@ -9742,7 +9743,7 @@ function parseApptSheet(rows) {
 
     appointments.push({
       businessName,
-      contactName:  String(r[2]||'').trim(),
+      contactName,
       source,
       isAds,
       dateBooked:   r[4],
