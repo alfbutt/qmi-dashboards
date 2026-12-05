@@ -10817,54 +10817,68 @@ function _buildRetentionSection() {
 
   const fmtMo = v => v == null ? '—' : (v % 1 === 0 ? v : v.toFixed(1)) + ' mo';
 
-  // ── Month-by-month churn table (last 12 months + current) ────────────────
-  const now2 = new Date();
+  // ── Year-by-year churn table with flicker ─────────────────────────────────
+  if (window._retYearOffset == null) window._retYearOffset = 0;
+  const todayNow   = new Date();
+  const thisYear   = todayNow.getFullYear();
+  const viewYear   = thisYear + window._retYearOffset;
   const allClients = [...clients, ...churnedClients];
-  const monthRows = [];
-  for (let offset = 12; offset >= 0; offset--) {
-    const mStart = new Date(now2.getFullYear(), now2.getMonth() - offset, 1);
-    const mEnd   = new Date(now2.getFullYear(), now2.getMonth() - offset + 1, 1);
-    const isCurrent = offset === 0;
-    const label = mStart.toLocaleString('en-AU', { month: 'short', year: 'numeric' });
 
-    const activeStart = allClients.filter(c => {
-      const raw = rawMap[(c.name||'').toLowerCase()];
-      const s = parseD(raw?.signDate || '');
-      if (!s || s >= mStart) return false;
-      const e = parseD(c.churnDate || raw?.churnDate || '');
-      return !e || e >= mStart;
-    }).length;
+  function buildChurnTableForYear(yr) {
+    const rows = [];
+    for (let mo = 0; mo < 12; mo++) {
+      const mStart    = new Date(yr, mo, 1);
+      const mEnd      = new Date(yr, mo + 1, 1);
+      const isFuture  = mStart > todayNow;
+      const isCurrent = yr === thisYear && mo === todayNow.getMonth();
+      const label     = mStart.toLocaleString('en-AU', { month: 'short' });
 
-    const signed = allClients.filter(c => {
-      const raw = rawMap[(c.name||'').toLowerCase()];
-      const s = parseD(raw?.signDate || '');
-      return s && s >= mStart && s < mEnd;
-    }).length;
+      if (isFuture) { rows.push({ label, isFuture: true, isCurrent: false }); continue; }
 
-    const churned = churnedClients.filter(c => {
-      const raw = rawMap[(c.name||'').toLowerCase()];
-      const e = parseD(c.churnDate || raw?.churnDate || '');
-      return e && e >= mStart && e < mEnd;
-    }).length;
+      const activeStart = allClients.filter(c => {
+        const raw = rawMap[(c.name||'').toLowerCase()];
+        const s = parseD(raw?.signDate || '');
+        if (!s || s >= mStart) return false;
+        const e = parseD(c.churnDate || raw?.churnDate || '');
+        return !e || e >= mStart;
+      }).length;
 
-    const activeEnd = activeStart + signed - churned;
-    const churnRate = activeStart > 0 ? (churned / activeStart * 100) : null;
-    const rateCol   = churnRate == null ? 'var(--muted)' : churnRate === 0 ? 'var(--green)' : churnRate < 10 ? '#fbbf24' : '#f87171';
-    monthRows.push({ label, activeStart, signed, churned, activeEnd, churnRate, rateCol, isCurrent });
+      const signed = allClients.filter(c => {
+        const raw = rawMap[(c.name||'').toLowerCase()];
+        const s = parseD(raw?.signDate || '');
+        return s && s >= mStart && s < mEnd;
+      }).length;
+
+      const churned = churnedClients.filter(c => {
+        const raw = rawMap[(c.name||'').toLowerCase()];
+        const e = parseD(c.churnDate || raw?.churnDate || '');
+        return e && e >= mStart && e < mEnd;
+      }).length;
+
+      const activeEnd = activeStart + signed - churned;
+      const churnRate = activeStart > 0 ? (churned / activeStart * 100) : null;
+      const rateCol   = churnRate == null ? 'var(--muted)' : churnRate === 0 ? 'var(--green)' : churnRate < 10 ? '#fbbf24' : '#f87171';
+      rows.push({ label, activeStart, signed, churned, activeEnd, churnRate, rateCol, isCurrent, isFuture: false });
+    }
+    return rows.map(r => r.isFuture ? `
+      <tr style="opacity:0.3">
+        <td style="padding:5px 10px;color:var(--muted)">${r.label}</td>
+        <td colspan="5" style="padding:5px 10px;text-align:center;color:var(--muted);font-size:0.6rem;font-style:italic">—</td>
+      </tr>` : `
+      <tr style="${r.isCurrent ? 'background:rgba(218,184,118,0.06)' : ''}">
+        <td style="padding:5px 10px;font-weight:${r.isCurrent?'700':'400'};color:${r.isCurrent?'var(--accent)':'var(--text)'}">${r.label}${r.isCurrent?' <span style="font-size:0.52rem;opacity:0.55">now</span>':''}</td>
+        <td style="padding:5px 10px;text-align:right">${r.activeStart}</td>
+        <td style="padding:5px 10px;text-align:right;color:${r.signed>0?'var(--green)':'var(--muted)'}">${r.signed > 0 ? '+' + r.signed : '—'}</td>
+        <td style="padding:5px 10px;text-align:right;color:${r.churned>0?'#f87171':'var(--muted)'}">${r.churned > 0 ? '-' + r.churned : '—'}</td>
+        <td style="padding:5px 10px;text-align:right">${r.activeEnd}</td>
+        <td style="padding:5px 10px;text-align:right;color:${r.rateCol};font-weight:700">${r.churnRate == null ? '—' : r.churnRate.toFixed(1) + '%'}</td>
+      </tr>`).join('');
   }
 
-  const tableRows = monthRows.map(r => `
-    <tr style="${r.isCurrent ? 'background:rgba(218,184,118,0.06)' : ''}">
-      <td style="padding:5px 10px;font-weight:${r.isCurrent?'700':'400'};color:${r.isCurrent?'var(--accent)':'var(--text)'}">${r.label}${r.isCurrent?' <span style="font-size:0.52rem;opacity:0.55">now</span>':''}</td>
-      <td style="padding:5px 10px;text-align:right">${r.activeStart}</td>
-      <td style="padding:5px 10px;text-align:right;color:${r.signed>0?'var(--green)':'var(--muted)'}">${r.signed > 0 ? '+' + r.signed : '—'}</td>
-      <td style="padding:5px 10px;text-align:right;color:${r.churned>0?'#f87171':'var(--muted)'}">${r.churned > 0 ? '-' + r.churned : '—'}</td>
-      <td style="padding:5px 10px;text-align:right">${r.activeEnd}</td>
-      <td style="padding:5px 10px;text-align:right;color:${r.rateCol};font-weight:700">${r.churnRate == null ? '—' : r.churnRate.toFixed(1) + '%'}</td>
-    </tr>`).join('');
+  const tableRows = buildChurnTableForYear(viewYear);
 
   return `
-  <div class="ret-wrap">
+  <div class="ret-wrap" id="ret-section">
     <div class="ret-title">📈 Retention Metrics</div>
     <div class="ret-grid">
       <div class="ret-tile">
@@ -10889,7 +10903,18 @@ function _buildRetentionSection() {
       </div>
     </div>
     <hr class="ret-divider">
-    <div style="font-size:0.58rem;font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Monthly Churn Rate</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem">
+      <div style="font-size:0.58rem;font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)">Monthly Churn Rate</div>
+      <div style="display:flex;align-items:center;gap:0.5rem">
+        <button onclick="window._retYearOffset--;document.getElementById('ret-section').outerHTML=_buildRetentionSection()"
+          style="background:none;border:1px solid var(--border2);border-radius:6px;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;font-size:0.65rem;padding:2px 10px;line-height:1.6"
+          onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--muted)'">‹</button>
+        <span style="font-size:0.75rem;font-family:'DM Mono',monospace;font-weight:700;color:var(--text);min-width:3rem;text-align:center">${viewYear}</span>
+        <button onclick="window._retYearOffset++;document.getElementById('ret-section').outerHTML=_buildRetentionSection()"
+          style="background:none;border:1px solid var(--border2);border-radius:6px;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;font-size:0.65rem;padding:2px 10px;line-height:1.6"
+          onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--muted)'">›</button>
+      </div>
+    </div>
     <div style="overflow-x:auto">
       <table style="width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:0.68rem">
         <thead>
