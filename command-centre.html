@@ -10846,6 +10846,10 @@ function _buildRetentionSection() {
   const viewYear   = thisYear + window._retYearOffset;
   const allClients = [...clients, ...churnedClients];
 
+  // ── Override helpers (localStorage, keyed by year+month+field) ─────────────
+  const _retOv = (yr, mo, field) => { try { const v = localStorage.getItem(`ret_ov_${yr}_${mo}_${field}`); return v !== null ? parseInt(v) : null; } catch(_) { return null; } };
+  const _retHasOv = (yr, mo) => ['as','si','ch'].some(f => localStorage.getItem(`ret_ov_${yr}_${mo}_${f}`) !== null);
+
   function buildChurnTableForYear(yr) {
     const rows = [];
     for (let mo = 0; mo < 12; mo++) {
@@ -10857,7 +10861,7 @@ function _buildRetentionSection() {
 
       if (isFuture) { rows.push({ label, isFuture: true, isCurrent: false }); continue; }
 
-      const activeStart = allClients.filter(c => {
+      const computedAS = allClients.filter(c => {
         const raw = rawMap[(c.name||'').toLowerCase()];
         const s = parseD(raw?.signDate || '');
         if (!s || s >= mStart) return false;
@@ -10865,33 +10869,46 @@ function _buildRetentionSection() {
         return !e || e >= mStart;
       }).length;
 
-      const signed = allClients.filter(c => {
+      const computedSI = allClients.filter(c => {
         const raw = rawMap[(c.name||'').toLowerCase()];
         const s = parseD(raw?.signDate || '');
         return s && s >= mStart && s < mEnd;
       }).length;
 
-      const churned = churnedClients.filter(c => {
+      const computedCH = churnedClients.filter(c => {
         const raw = rawMap[(c.name||'').toLowerCase()];
         const e = parseD(c.churnDate || raw?.churnDate || '');
         return e && e >= mStart && e < mEnd;
       }).length;
 
+      const activeStart = _retOv(yr, mo, 'as') ?? computedAS;
+      const signed      = _retOv(yr, mo, 'si') ?? computedSI;
+      const churned     = _retOv(yr, mo, 'ch') ?? computedCH;
+      const isEdited    = _retHasOv(yr, mo);
+
       const activeEnd = activeStart + signed - churned;
       const churnRate = activeStart > 0 ? (churned / activeStart * 100) : null;
       const rateCol   = churnRate == null ? 'var(--muted)' : churnRate === 0 ? 'var(--green)' : churnRate < 10 ? '#fbbf24' : '#f87171';
-      rows.push({ label, activeStart, signed, churned, activeEnd, churnRate, rateCol, isCurrent, isFuture: false });
+      rows.push({ label, mo, activeStart, signed, churned, activeEnd, churnRate, rateCol, isCurrent, isFuture: false, isEdited });
     }
+
+    const edCell = (yr, mo, field, val, colorStyle) => {
+      const hasOv = localStorage.getItem(`ret_ov_${yr}_${mo}_${field}`) !== null;
+      return `<td onclick="window._retEditCell(this,${yr},${mo},'${field}',${val})"
+        style="padding:5px 10px;text-align:right;cursor:pointer;${colorStyle}${hasOv?'text-decoration:underline dotted var(--muted)':''}"
+        title="Click to edit">${field==='si'?(val>0?'+'+val:'—'):field==='ch'?(val>0?'-'+val:'—'):val}</td>`;
+    };
+
     return rows.map(r => r.isFuture ? `
       <tr style="opacity:0.3">
         <td style="padding:5px 10px;color:var(--muted)">${r.label}</td>
-        <td colspan="5" style="padding:5px 10px;text-align:center;color:var(--muted);font-size:0.6rem;font-style:italic">—</td>
+        <td colspan="5" style="padding:5px 10px;text-align:center;color:var(--muted);font-size:0.6rem">—</td>
       </tr>` : `
       <tr style="${r.isCurrent ? 'background:rgba(218,184,118,0.06)' : ''}">
-        <td style="padding:5px 10px;font-weight:${r.isCurrent?'700':'400'};color:${r.isCurrent?'var(--accent)':'var(--text)'}">${r.label}${r.isCurrent?' <span style="font-size:0.52rem;opacity:0.55">now</span>':''}</td>
-        <td style="padding:5px 10px;text-align:right">${r.activeStart}</td>
-        <td style="padding:5px 10px;text-align:right;color:${r.signed>0?'var(--green)':'var(--muted)'}">${r.signed > 0 ? '+' + r.signed : '—'}</td>
-        <td style="padding:5px 10px;text-align:right;color:${r.churned>0?'#f87171':'var(--muted)'}">${r.churned > 0 ? '-' + r.churned : '—'}</td>
+        <td style="padding:5px 10px;font-weight:${r.isCurrent?'700':'400'};color:${r.isCurrent?'var(--accent)':'var(--text)'}">${r.label}${r.isCurrent?' <span style="font-size:0.52rem;opacity:0.55">now</span>':''}${r.isEdited?' <span style="font-size:0.5rem;color:var(--muted);opacity:0.6">✎</span>':''}</td>
+        ${edCell(yr, r.mo, 'as', r.activeStart, '')}
+        ${edCell(yr, r.mo, 'si', r.signed, r.signed>0?'color:var(--green);':'')}
+        ${edCell(yr, r.mo, 'ch', r.churned, r.churned>0?'color:#f87171;':'')}
         <td style="padding:5px 10px;text-align:right">${r.activeEnd}</td>
         <td style="padding:5px 10px;text-align:right;color:${r.rateCol};font-weight:700">${r.churnRate == null ? '—' : r.churnRate.toFixed(1) + '%'}</td>
       </tr>`).join('');
@@ -11715,6 +11732,36 @@ window._ceoPauseClient      = _ceoPauseClient;
 window._ceoChurnClient      = _ceoChurnClient;
 window._ceoMakeActiveClient = _ceoMakeActiveClient;
 window._ceoReactivateClient = _ceoReactivateClient;
+
+window._retEditCell = function(td, yr, mo, field, current) {
+  if (td.querySelector('input')) return; // already editing
+  const raw = current === 0 ? '0' : String(current);
+  const inp = document.createElement('input');
+  inp.type = 'number';
+  inp.value = raw;
+  inp.min = '0';
+  inp.style.cssText = 'width:52px;background:var(--surface2);color:var(--text);border:1px solid var(--accent);border-radius:4px;padding:2px 4px;font-size:0.75rem;text-align:right;outline:none';
+  td.textContent = '';
+  td.appendChild(inp);
+  inp.focus();
+  inp.select();
+  inp.onblur = () => window._retSaveCell(inp, yr, mo, field);
+  inp.onkeydown = (e) => {
+    if (e.key === 'Enter') inp.blur();
+    if (e.key === 'Escape') {
+      try { localStorage.removeItem(`ret_ov_${yr}_${mo}_${field}`); } catch(_) {}
+      document.getElementById('ret-section').outerHTML = _buildRetentionSection();
+    }
+  };
+};
+
+window._retSaveCell = function(inp, yr, mo, field) {
+  const val = parseInt(inp.value);
+  if (!isNaN(val) && val >= 0) {
+    try { localStorage.setItem(`ret_ov_${yr}_${mo}_${field}`, String(val)); } catch(_) {}
+  }
+  document.getElementById('ret-section').outerHTML = _buildRetentionSection();
+};
 
 function _ceoConvertToMonthly(name) {
   const amtStr = prompt(`Convert "${name}" to monthly subscription.\n\nEnter monthly amount (e.g. 2200):`);
