@@ -2009,7 +2009,7 @@ async function fetchClientsData() {
       const displayAgent = agent === 'Jules' ? 'Rose' : agent;
       if (name) window._clientsRaw.push({ name, agent: displayAgent, chatId, status, signDate, churnDate });
       // Use sheet status only (not localStorage) for cross-browser consistency
-      if (!name || status === 'Churned') continue;
+      if (!name || status === 'Churned' || status === 'Paused') continue;
       if (isNonCC(name)) continue;
       const effectiveAgent = _getLocalAgentOverrides()[name] || AGENT_OVERRIDES[name] || agent;
       if (effectiveAgent === 'Ads Only') continue;
