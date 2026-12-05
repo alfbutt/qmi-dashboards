@@ -803,6 +803,14 @@
   .agent-card.ayessa .agent-s2l-num { color: var(--ayessa); }
   .agent-card.rachel .agent-s2l-num { color: var(--rachel); }
   .agent-s2l-label { font-size: 0.6rem; font-family: 'DM Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .agent-client-s2l { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border2); display: flex; flex-direction: column; gap: 0.35rem; }
+  .agent-client-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+  .agent-client-name { font-size: 0.65rem; font-family: 'DM Mono', monospace; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agent-card.rose .agent-client-val { color: var(--rose); }
+  .agent-card.ayessa .agent-client-val { color: var(--ayessa); }
+  .agent-card.rachel .agent-client-val { color: var(--rachel); }
+  .agent-client-val { font-size: 0.75rem; font-weight: 700; font-family: 'DM Mono', monospace; white-space: nowrap; }
+  .agent-client-s2l-label { font-size: 0.55rem; font-family: 'DM Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.2rem; }
   .agent-appt-count { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin-bottom: 0.2rem; }
   .agent-card.rose .agent-appt-count { color: var(--rose); opacity: 0.8; }
   .agent-card.ayessa .agent-appt-count { color: var(--ayessa); opacity: 0.8; }
@@ -2451,7 +2459,14 @@ async function fetchS2LStats() {
     const rows = await res.json();
     if (!Array.isArray(rows) || rows.length < 5) return null;
 
-    const stats = { Rose: { s2l: [], dur: [] }, Ayessa: { s2l: [], dur: [] }, Rachel: { s2l: [], dur: [] } };
+    const S2L_START = new Date(2025, 11, 7); // Dec 7 2025 — only count S2L from this date
+    const todayStr  = getTodayStr();
+
+    const stats = {
+      Rose:   { s2l: [], todayDurSecs: 0, clients: {} },
+      Ayessa: { s2l: [], todayDurSecs: 0, clients: {} },
+      Rachel: { s2l: [], todayDurSecs: 0, clients: {} },
+    };
 
     // Rows 0–3 are banner header rows; data starts at row 4
     // Source columns: 0=Month, 1=Date, 5=Company, 6=Direction, 7=Duration(secs), 10=S2L(mins)
@@ -2466,15 +2481,33 @@ async function fetchS2LStats() {
       const agent = getAgent(company);
       if (!agent || !stats[agent]) continue;
 
-      if (!isNaN(durSecs) && durSecs > 0) stats[agent].dur.push(durSecs / 60);
-      if (!isNaN(s2lMins) && s2lMins > 0) stats[agent].s2l.push(s2lMins);
+      const dateObj = parseDateStr(String(row[1] || '').trim());
+      if (!dateObj) continue;
+      const dStr = `${dateObj.getFullYear()}-${String(dateObj.getMonth()+1).padStart(2,'0')}-${String(dateObj.getDate()).padStart(2,'0')}`;
+
+      // Today's total talk time (all outbound calls regardless of cutoff)
+      if (dStr === todayStr && !isNaN(durSecs) && durSecs > 0) {
+        stats[agent].todayDurSecs += durSecs;
+      }
+
+      // S2L — only from Dec 7 2025 onwards
+      if (dateObj >= S2L_START && !isNaN(s2lMins) && s2lMins > 0) {
+        stats[agent].s2l.push(s2lMins);
+        if (!stats[agent].clients[company]) stats[agent].clients[company] = [];
+        stats[agent].clients[company].push(s2lMins);
+      }
     }
 
     const avg = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : null;
+    const clientAvgs = obj => {
+      const out = {};
+      for (const [k, v] of Object.entries(obj)) { const a = avg(v); if (a !== null) out[k] = a; }
+      return out;
+    };
     return {
-      Rose:   { avgS2L: avg(stats.Rose.s2l),   avgDur: avg(stats.Rose.dur)   },
-      Ayessa: { avgS2L: avg(stats.Ayessa.s2l), avgDur: avg(stats.Ayessa.dur) },
-      Rachel: { avgS2L: avg(stats.Rachel.s2l), avgDur: avg(stats.Rachel.dur) },
+      Rose:   { avgS2L: avg(stats.Rose.s2l),   todayMins: stats.Rose.todayDurSecs   / 60, clients: clientAvgs(stats.Rose.clients)   },
+      Ayessa: { avgS2L: avg(stats.Ayessa.s2l), todayMins: stats.Ayessa.todayDurSecs / 60, clients: clientAvgs(stats.Ayessa.clients) },
+      Rachel: { avgS2L: avg(stats.Rachel.s2l), todayMins: stats.Rachel.todayDurSecs / 60, clients: clientAvgs(stats.Rachel.clients) },
     };
   } catch(e) { console.warn('S2L stats fetch failed:', e); return null; }
 }
@@ -2634,9 +2667,10 @@ function renderCalls(data) {
           <div class="agent-appt-label">appts booked today</div>
         </div>
         <div class="agent-s2l-stat">
-          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rose?.avgS2L!=null?Math.round((window._s2lStats.Rose.avgS2L))+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
-          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rose?.avgDur!=null?Math.round((window._s2lStats.Rose.avgDur))+'m':'—'}</div><div class="agent-s2l-label">avg call duration</div></div>
+          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rose?.avgS2L!=null?Math.round(window._s2lStats.Rose.avgS2L)+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
+          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rose?.todayMins>0?Math.round(window._s2lStats.Rose.todayMins)+'m':'—'}</div><div class="agent-s2l-label">mins on phone today</div></div>
         </div>
+        ${Object.keys((window._s2lStats||{}).Rose?.clients||{}).length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${Object.entries(window._s2lStats.Rose.clients).sort((a,b)=>a[1]-b[1]).map(([c,v])=>`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${Math.round(v)}m</span></div>`).join('')}</div>`:''}
       </div>
       <div class="agent-card ayessa">
         <div class="agent-name">Ayessa ${todayLeader==='ayessa'?'<span class="leader-tag ayessa">leading</span>':''}</div>
@@ -2648,9 +2682,10 @@ function renderCalls(data) {
           <div class="agent-appt-label">appts booked today</div>
         </div>
         <div class="agent-s2l-stat">
-          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Ayessa?.avgS2L!=null?Math.round((window._s2lStats.Ayessa.avgS2L))+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
-          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Ayessa?.avgDur!=null?Math.round((window._s2lStats.Ayessa.avgDur))+'m':'—'}</div><div class="agent-s2l-label">avg call duration</div></div>
+          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Ayessa?.avgS2L!=null?Math.round(window._s2lStats.Ayessa.avgS2L)+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
+          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Ayessa?.todayMins>0?Math.round(window._s2lStats.Ayessa.todayMins)+'m':'—'}</div><div class="agent-s2l-label">mins on phone today</div></div>
         </div>
+        ${Object.keys((window._s2lStats||{}).Ayessa?.clients||{}).length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${Object.entries(window._s2lStats.Ayessa.clients).sort((a,b)=>a[1]-b[1]).map(([c,v])=>`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${Math.round(v)}m</span></div>`).join('')}</div>`:''}
       </div>
       <div class="agent-card rachel">
         <div class="agent-name">Rachel ${todayLeader==='rachel'?'<span class="leader-tag rachel">leading</span>':''}</div>
@@ -2662,9 +2697,10 @@ function renderCalls(data) {
           <div class="agent-appt-label">appts booked today</div>
         </div>
         <div class="agent-s2l-stat">
-          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rachel?.avgS2L!=null?Math.round((window._s2lStats.Rachel.avgS2L))+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
-          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rachel?.avgDur!=null?Math.round((window._s2lStats.Rachel.avgDur))+'m':'—'}</div><div class="agent-s2l-label">avg call duration</div></div>
+          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rachel?.avgS2L!=null?Math.round(window._s2lStats.Rachel.avgS2L)+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
+          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rachel?.todayMins>0?Math.round(window._s2lStats.Rachel.todayMins)+'m':'—'}</div><div class="agent-s2l-label">mins on phone today</div></div>
         </div>
+        ${Object.keys((window._s2lStats||{}).Rachel?.clients||{}).length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${Object.entries(window._s2lStats.Rachel.clients).sort((a,b)=>a[1]-b[1]).map(([c,v])=>`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${Math.round(v)}m</span></div>`).join('')}</div>`:''}
       </div>
     </div>
     ${todayLeader?`<div style="text-align:center;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--muted);margin-bottom:1rem;">🏆 ${todayLeader==='ayessa'?'Ayessa':todayLeader==='rachel'?'Rachel':'Rose'} leads today by ${leadDiff} call${leadDiff!==1?'s':''}</div>`:''}
