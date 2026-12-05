@@ -2453,10 +2453,10 @@ async function fetchS2LStats() {
     const rows = await res.json();
     if (!Array.isArray(rows) || rows.length < 5) return null;
 
-    const S2L_START_STR = '2025-12-07'; // only count S2L from this date — string compare on YYYY-MM-DD
+    const S2L_START_STR = '2026-12-07'; // only count S2L from this date — string compare on YYYY-MM-DD
     const todayStr      = getTodayStr();
 
-    // Hard gate: return all nulls until Dec 7 arrives — nothing shows before then
+    // Hard gate: return all nulls until Dec 7 2026 arrives — nothing shows before then
     if (todayStr < S2L_START_STR) {
       return {
         Rose:   { avgS2L: null, todayMins: 0, clients: {} },
@@ -2493,7 +2493,7 @@ async function fetchS2LStats() {
         stats[agent].todayDurSecs += durSecs;
       }
 
-      // S2L — only from Dec 7 2025 onwards (string compare, timezone-safe)
+      // S2L — only from Dec 7 2026 onwards (string compare, timezone-safe)
       if (dStr >= S2L_START_STR && !isNaN(s2lMins) && s2lMins > 0) {
         stats[agent].s2l.push(s2lMins);
         if (!stats[agent].clients[company]) stats[agent].clients[company] = [];
@@ -2673,7 +2673,7 @@ function renderCalls(data) {
           <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rose?.avgS2L!=null?Math.round(window._s2lStats.Rose.avgS2L)+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
           <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rose?.todayMins>0?Math.round(window._s2lStats.Rose.todayMins)+'m':'—'}</div><div class="agent-s2l-label">mins on phone today</div></div>
         </div>
-        ${Object.keys((window._s2lStats||{}).Rose?.clients||{}).length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${Object.entries(window._s2lStats.Rose.clients).sort((a,b)=>a[1]-b[1]).map(([c,v])=>`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${Math.round(v)}m</span></div>`).join('')}</div>`:''}
+        ${ROSE_ACCOUNTS.length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${ROSE_ACCOUNTS.map(c=>{const v=((window._s2lStats||{}).Rose?.clients||{})[c];return`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${v!=null?Math.round(v)+'m':'—'}</span></div>`;}).join('')}</div>`:''}
       </div>
       <div class="agent-card ayessa">
         <div class="agent-name">Ayessa ${todayLeader==='ayessa'?'<span class="leader-tag ayessa">leading</span>':''}</div>
@@ -2688,7 +2688,7 @@ function renderCalls(data) {
           <div><div class="agent-s2l-num">${(window._s2lStats||{}).Ayessa?.avgS2L!=null?Math.round(window._s2lStats.Ayessa.avgS2L)+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
           <div><div class="agent-s2l-num">${(window._s2lStats||{}).Ayessa?.todayMins>0?Math.round(window._s2lStats.Ayessa.todayMins)+'m':'—'}</div><div class="agent-s2l-label">mins on phone today</div></div>
         </div>
-        ${Object.keys((window._s2lStats||{}).Ayessa?.clients||{}).length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${Object.entries(window._s2lStats.Ayessa.clients).sort((a,b)=>a[1]-b[1]).map(([c,v])=>`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${Math.round(v)}m</span></div>`).join('')}</div>`:''}
+        ${AYESSA_ACCOUNTS.length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${AYESSA_ACCOUNTS.map(c=>{const v=((window._s2lStats||{}).Ayessa?.clients||{})[c];return`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${v!=null?Math.round(v)+'m':'—'}</span></div>`;}).join('')}</div>`:''}
       </div>
       <div class="agent-card rachel">
         <div class="agent-name">Rachel ${todayLeader==='rachel'?'<span class="leader-tag rachel">leading</span>':''}</div>
@@ -2703,7 +2703,7 @@ function renderCalls(data) {
           <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rachel?.avgS2L!=null?Math.round(window._s2lStats.Rachel.avgS2L)+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
           <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rachel?.todayMins>0?Math.round(window._s2lStats.Rachel.todayMins)+'m':'—'}</div><div class="agent-s2l-label">mins on phone today</div></div>
         </div>
-        ${Object.keys((window._s2lStats||{}).Rachel?.clients||{}).length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${Object.entries(window._s2lStats.Rachel.clients).sort((a,b)=>a[1]-b[1]).map(([c,v])=>`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${Math.round(v)}m</span></div>`).join('')}</div>`:''}
+        ${RACHEL_ACCOUNTS.length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${RACHEL_ACCOUNTS.map(c=>{const v=((window._s2lStats||{}).Rachel?.clients||{})[c];return`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${v!=null?Math.round(v)+'m':'—'}</span></div>`;}).join('')}</div>`:''}
       </div>
     </div>
     ${todayLeader?`<div style="text-align:center;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--muted);margin-bottom:1rem;">🏆 ${todayLeader==='ayessa'?'Ayessa':todayLeader==='rachel'?'Rachel':'Rose'} leads today by ${leadDiff} call${leadDiff!==1?'s':''}</div>`:''}
