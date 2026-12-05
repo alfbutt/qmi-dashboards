@@ -2456,6 +2456,15 @@ async function fetchS2LStats() {
     const S2L_START_STR = '2025-12-07'; // only count S2L from this date — string compare on YYYY-MM-DD
     const todayStr      = getTodayStr();
 
+    // Hard gate: return all nulls until Dec 7 arrives — nothing shows before then
+    if (todayStr < S2L_START_STR) {
+      return {
+        Rose:   { avgS2L: null, todayMins: 0, clients: {} },
+        Ayessa: { avgS2L: null, todayMins: 0, clients: {} },
+        Rachel: { avgS2L: null, todayMins: 0, clients: {} },
+      };
+    }
+
     const stats = {
       Rose:   { s2l: [], todayDurSecs: 0, clients: {} },
       Ayessa: { s2l: [], todayDurSecs: 0, clients: {} },
