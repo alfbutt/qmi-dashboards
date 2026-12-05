@@ -798,19 +798,13 @@
   .agent-clients { margin-top: 1rem; font-size: 0.75rem; color: var(--muted); font-family: 'DM Mono', monospace; line-height: 1.7; }
   .agent-appt-stat { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border2); }
   .agent-s2l-stat { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border2); display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-  .agent-s2l-num { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin-bottom: 0.15rem; }
-  .agent-card.rose .agent-s2l-num { color: var(--rose); }
-  .agent-card.ayessa .agent-s2l-num { color: var(--ayessa); }
-  .agent-card.rachel .agent-s2l-num { color: var(--rachel); }
-  .agent-s2l-label { font-size: 0.6rem; font-family: 'DM Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .agent-s2l-num { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin-bottom: 0.15rem; color: #22a85a; }
+  .agent-s2l-label { font-size: 0.6rem; font-family: 'DM Mono', monospace; color: #22a85a; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.08em; }
   .agent-client-s2l { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border2); display: flex; flex-direction: column; gap: 0.35rem; }
   .agent-client-row { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
   .agent-client-name { font-size: 0.65rem; font-family: 'DM Mono', monospace; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .agent-card.rose .agent-client-val { color: var(--rose); }
-  .agent-card.ayessa .agent-client-val { color: var(--ayessa); }
-  .agent-card.rachel .agent-client-val { color: var(--rachel); }
-  .agent-client-val { font-size: 0.75rem; font-weight: 700; font-family: 'DM Mono', monospace; white-space: nowrap; }
-  .agent-client-s2l-label { font-size: 0.55rem; font-family: 'DM Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.2rem; }
+  .agent-client-val { font-size: 0.75rem; font-weight: 700; font-family: 'DM Mono', monospace; white-space: nowrap; color: #22a85a; }
+  .agent-client-s2l-label { font-size: 0.55rem; font-family: 'DM Mono', monospace; color: #22a85a; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.2rem; }
   .agent-appt-count { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin-bottom: 0.2rem; }
   .agent-card.rose .agent-appt-count { color: var(--rose); opacity: 0.8; }
   .agent-card.ayessa .agent-appt-count { color: var(--ayessa); opacity: 0.8; }
@@ -2459,8 +2453,8 @@ async function fetchS2LStats() {
     const rows = await res.json();
     if (!Array.isArray(rows) || rows.length < 5) return null;
 
-    const S2L_START = new Date(2025, 11, 7); // Dec 7 2025 — only count S2L from this date
-    const todayStr  = getTodayStr();
+    const S2L_START_STR = '2025-12-07'; // only count S2L from this date — string compare on YYYY-MM-DD
+    const todayStr      = getTodayStr();
 
     const stats = {
       Rose:   { s2l: [], todayDurSecs: 0, clients: {} },
@@ -2490,8 +2484,8 @@ async function fetchS2LStats() {
         stats[agent].todayDurSecs += durSecs;
       }
 
-      // S2L — only from Dec 7 2025 onwards
-      if (dateObj >= S2L_START && !isNaN(s2lMins) && s2lMins > 0) {
+      // S2L — only from Dec 7 2025 onwards (string compare, timezone-safe)
+      if (dStr >= S2L_START_STR && !isNaN(s2lMins) && s2lMins > 0) {
         stats[agent].s2l.push(s2lMins);
         if (!stats[agent].clients[company]) stats[agent].clients[company] = [];
         stats[agent].clients[company].push(s2lMins);
