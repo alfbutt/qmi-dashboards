@@ -6886,9 +6886,26 @@ function _offRemoveProject(clientName) {
   renderPMOffboardingPage();
 }
 
-window._offToggleTask   = _offToggleTask;
-window._offAddProject   = _offAddProject;
+function _offChurnAndClose(clientName) {
+  if (!confirm(`Mark "${clientName}" as churned in the Google Sheet and close offboarding?`)) return;
+  // Write churn to sheet
+  _writeClientAction('churn', clientName);
+  // Add to local churned list so dashboard updates immediately
+  try {
+    const list = JSON.parse(localStorage.getItem('qj_churned_clients') || '[]');
+    if (!list.includes(clientName)) list.push(clientName);
+    localStorage.setItem('qj_churned_clients', JSON.stringify(list));
+  } catch(_) {}
+  // Remove offboarding project
+  _offSaveProjects(_offGetProjects().filter(p => p.client !== clientName));
+  ['aj','alfie'].forEach(person => localStorage.removeItem(`qj_off_done_${person}_${clientName.replace(/\s+/g,'_')}`));
+  fetchClientsData().then(() => renderPMOffboardingPage());
+}
+
+window._offToggleTask    = _offToggleTask;
+window._offAddProject    = _offAddProject;
 window._offRemoveProject = _offRemoveProject;
+window._offChurnAndClose = _offChurnAndClose;
 
 function renderPMOffboardingPage() {
   const el = document.getElementById('app-pm-offboarding');
@@ -6961,7 +6978,10 @@ function renderPMOffboardingPage() {
             </div>
             <div style="display:flex;align-items:center;gap:0.75rem">
               ${allDone?`<span style="font-size:0.68rem;font-family:'DM Mono',monospace;color:var(--green);font-weight:700;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.25);border-radius:6px;padding:3px 9px">✓ Offboarding Complete</span>`:''}
-              <button data-client="${p.client.replace(/"/g,'&quot;')}" onclick="_offRemoveProject(this.dataset.client)" title="Remove"
+              <button data-client="${p.client.replace(/"/g,'&quot;')}" onclick="_offChurnAndClose(this.dataset.client)"
+                style="padding:4px 12px;font-size:0.65rem;font-weight:700;font-family:'DM Mono',monospace;background:rgba(224,84,84,0.1);border:1px solid rgba(224,84,84,0.35);color:#e05454;border-radius:7px;cursor:pointer;white-space:nowrap"
+                title="Mark churned in Google Sheet and close this offboarding">✕ Churn & Close</button>
+              <button data-client="${p.client.replace(/"/g,'&quot;')}" onclick="_offRemoveProject(this.dataset.client)" title="Remove without churning in sheet"
                 style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.8rem;opacity:0.4;padding:2px 5px"
                 onmouseover="this.style.opacity='1';this.style.color='#f87171'" onmouseout="this.style.opacity='0.4';this.style.color='var(--muted)'">✕</button>
             </div>
@@ -6987,7 +7007,7 @@ function renderPMOffboardingPage() {
           <div style="font-size:0.82rem;font-weight:700;color:var(--text)">${p.name}</div>
           <div style="font-size:0.62rem;font-family:'DM Mono',monospace;color:var(--muted);margin-top:2px">Paused ${since}${p.reason ? ' · ' + p.reason : ''}</div>
         </div>
-        <button data-client="${p.name.replace(/"/g,'&quot;')}" onclick="_unpauseClient(this.dataset.client)"
+        <button data-client="${p.name.replace(/"/g,'&quot;')}" onclick="_unpauseClient(this.dataset.client);_writeClientAction('reactivate',this.dataset.client);fetchClientsData()"
           style="padding:5px 14px;font-size:0.68rem;font-weight:700;font-family:'DM Mono',monospace;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--green);border-radius:7px;cursor:pointer;white-space:nowrap">
           ▶ Reactivate
         </button>
