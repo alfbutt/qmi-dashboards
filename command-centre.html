@@ -828,6 +828,18 @@
   .leader-tag.ayessa { background:var(--ayessa-glow); color:var(--ayessa); border:1px solid rgba(154,112,20,0.3); }
   .leader-tag.rachel { background:var(--rachel-glow); color:var(--rachel); border:1px solid rgba(26,158,130,0.3); }
 
+  /* ── RETENTION METRICS SECTION ── */
+  .ret-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem 1.5rem; }
+  .ret-title { font-size: 0.65rem; font-family: 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+  .ret-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .ret-tile { background: var(--surface2); border: 1px solid var(--border2); border-radius: 10px; padding: .9rem 1rem; }
+  .ret-tile-label { font-size: 0.58rem; font-family: 'DM Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: .35rem; }
+  .ret-tile-val { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; color: var(--text); line-height: 1; }
+  .ret-tile-val.muted { color: var(--muted); font-size: 1.1rem; }
+  .ret-tile-sub { font-size: 0.6rem; font-family: 'DM Mono', monospace; color: var(--muted); margin-top: .3rem; }
+  .ret-divider { margin: 1rem 0 .75rem; border: none; border-top: 1px solid var(--border2); }
+  @media (max-width: 700px) { .ret-grid { grid-template-columns: 1fr 1fr !important; } }
+
   /* ── METRICS STRIP ── */
   .metrics-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-bottom: 2rem; }
   .metric { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; }
@@ -10764,6 +10776,134 @@ function _ceoNavigateMetrics(delta) {
   if (panel) panel.outerHTML = _ceoBuildMonthlyMetrics();
 }
 
+function _buildRetentionSection() {
+  const sheetData = window._ceoClientsData || { clients: [], churnedClients: [], mrrByClient: {} };
+  const { clients, churnedClients, mrrByClient } = sheetData;
+
+  // Build a lookup of signDate + churnDate from _clientsRaw (has both for all statuses)
+  const rawMap = {};
+  (window._clientsRaw || []).forEach(c => { rawMap[(c.name||'').toLowerCase()] = c; });
+
+  const parseD = s => {
+    if (!s) return null;
+    const d = parseDateStr(s) || new Date(s);
+    return (d && !isNaN(d)) ? d : null;
+  };
+
+  // ── Avg client lifetime ───────────────────────────────────────────────────
+  const durations = churnedClients.map(c => {
+    const raw = rawMap[(c.name||'').toLowerCase()];
+    const s = parseD(raw?.signDate || '');
+    const e = parseD(c.churnDate || raw?.churnDate || '');
+    if (!s || !e || e <= s) return null;
+    return Math.round((e - s) / (1000 * 60 * 60 * 24 * 30.44));
+  }).filter(d => d != null && d > 0 && d < 60); // cap at 5 years to filter bad data
+
+  const avgDuration = durations.length
+    ? (durations.reduce((a, b) => a + b, 0) / durations.length)
+    : null;
+
+  // ── Avg MRR ───────────────────────────────────────────────────────────────
+  const getMRR = name => mrrByClient[(name||'').toLowerCase()] || 0;
+  const activeMRRs = clients.map(c => getMRR(c.name)).filter(v => v > 0);
+  const avgMRR = activeMRRs.length
+    ? activeMRRs.reduce((a, b) => a + b, 0) / activeMRRs.length
+    : 0;
+
+  // ── LTV estimate ─────────────────────────────────────────────────────────
+  const ltvEst = avgDuration && avgMRR > 0
+    ? Math.round(avgMRR * avgDuration)
+    : null;
+
+  // ── Churn rate for a rolling window (months back from today) ─────────────
+  const now = new Date();
+  function churnRateForWindow(monthsBack) {
+    const windowStart = new Date(now.getFullYear(), now.getMonth() - monthsBack, 1);
+    // clients active at window start: signed before windowStart, not churned before windowStart
+    const allClients = [...clients, ...churnedClients];
+    const activeAtStart = allClients.filter(c => {
+      const raw = rawMap[(c.name||'').toLowerCase()];
+      const s = parseD(raw?.signDate || '');
+      if (!s || s >= windowStart) return false;
+      const e = parseD(c.churnDate || raw?.churnDate || '');
+      return !e || e >= windowStart;
+    }).length;
+    // churned during window
+    const churnedInWindow = churnedClients.filter(c => {
+      const raw = rawMap[(c.name||'').toLowerCase()];
+      const e = parseD(c.churnDate || raw?.churnDate || '');
+      return e && e >= windowStart && e <= now;
+    }).length;
+    if (activeAtStart === 0) return null;
+    return ((churnedInWindow / activeAtStart) * 100);
+  }
+
+  const cr1  = churnRateForWindow(1);
+  const cr3  = churnRateForWindow(3);
+  const cr6  = churnRateForWindow(6);
+  const cr12 = churnRateForWindow(12);
+
+  const fmtRate = v => v == null ? '—' : v.toFixed(1) + '%';
+  const rateColor = v => {
+    if (v == null) return 'var(--muted)';
+    if (v === 0)   return 'var(--green)';
+    if (v < 10)    return '#fbbf24';
+    return '#f87171';
+  };
+  const fmtMo = v => v == null ? '—' : (v % 1 === 0 ? v : v.toFixed(1)) + ' mo';
+
+  return `
+  <div class="ret-wrap">
+    <div class="ret-title">📈 Retention Metrics</div>
+    <div class="ret-grid">
+      <div class="ret-tile">
+        <div class="ret-tile-label">Avg Client Lifetime</div>
+        <div class="ret-tile-val ${avgDuration == null ? 'muted' : ''}">${avgDuration == null ? '—' : fmtMo(parseFloat(avgDuration.toFixed(1)))}</div>
+        <div class="ret-tile-sub">${durations.length} churned clients w/ dates</div>
+      </div>
+      <div class="ret-tile">
+        <div class="ret-tile-label">Est. LTV / Client</div>
+        <div class="ret-tile-val ${ltvEst == null ? 'muted' : ''}">${ltvEst == null ? '—' : '$' + ltvEst.toLocaleString()}</div>
+        <div class="ret-tile-sub">avg MRR × avg lifetime</div>
+      </div>
+      <div class="ret-tile">
+        <div class="ret-tile-label">Avg MRR / Client</div>
+        <div class="ret-tile-val ${avgMRR === 0 ? 'muted' : ''}">${avgMRR === 0 ? '—' : '$' + Math.round(avgMRR).toLocaleString()}</div>
+        <div class="ret-tile-sub">${activeMRRs.length} active clients w/ MRR</div>
+      </div>
+      <div class="ret-tile">
+        <div class="ret-tile-label">Total Churned</div>
+        <div class="ret-tile-val">${churnedClients.length}</div>
+        <div class="ret-tile-sub">${clients.length} currently active</div>
+      </div>
+    </div>
+    <hr class="ret-divider">
+    <div style="font-size:0.58rem;font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem">Churn Rate</div>
+    <div class="ret-grid">
+      <div class="ret-tile">
+        <div class="ret-tile-label">Last 30 Days</div>
+        <div class="ret-tile-val" style="color:${rateColor(cr1)}">${fmtRate(cr1)}</div>
+        <div class="ret-tile-sub">of clients active 30d ago</div>
+      </div>
+      <div class="ret-tile">
+        <div class="ret-tile-label">Last 3 Months</div>
+        <div class="ret-tile-val" style="color:${rateColor(cr3)}">${fmtRate(cr3)}</div>
+        <div class="ret-tile-sub">of clients active 3mo ago</div>
+      </div>
+      <div class="ret-tile">
+        <div class="ret-tile-label">Last 6 Months</div>
+        <div class="ret-tile-val" style="color:${rateColor(cr6)}">${fmtRate(cr6)}</div>
+        <div class="ret-tile-sub">of clients active 6mo ago</div>
+      </div>
+      <div class="ret-tile">
+        <div class="ret-tile-label">Last 12 Months</div>
+        <div class="ret-tile-val" style="color:${rateColor(cr12)}">${fmtRate(cr12)}</div>
+        <div class="ret-tile-sub">of clients active 12mo ago</div>
+      </div>
+    </div>
+  </div>`;
+}
+
 function _ceoBuildMonthlyMetrics() {
   const offset = window._ceoMetricsOffset || 0;
   const ref    = new Date();
@@ -11239,6 +11379,8 @@ async function renderCEOOverview() {
       </div>
 
       ${_ceoBuildMonthlyMetrics()}
+
+      ${_buildRetentionSection()}
 
       <div>
         <div class="ceo-section-title">Active Clients</div>
