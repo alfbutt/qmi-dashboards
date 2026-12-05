@@ -1260,6 +1260,7 @@
   .ceo-action-btn { font-size:0.58rem; font-family:'DM Mono',monospace; letter-spacing:0.06em; text-transform:uppercase; border-radius:6px; padding:3px 9px; border:1px solid var(--border2); background:none; color:var(--muted); cursor:pointer; transition:all 0.15s; white-space:nowrap; }
   .ceo-action-btn:hover { color:var(--text); border-color:var(--text); }
   .ceo-action-btn.pause:hover  { color:var(--amber); border-color:rgba(251,191,36,0.5); }
+  .ceo-action-btn.churn:hover  { color:#e05454; border-color:rgba(224,84,84,0.5); }
   .ceo-action-btn.restore:hover { color:var(--green); border-color:rgba(52,211,153,0.5); }
 
   /* CEO TO-DO */
@@ -1765,6 +1766,7 @@ const APPT_SHEET_ID      = '1ymNqgTm5XaL9Hxj4P_UgO81AHiEYaktFowYy_1MQsgo';
 const ADS_SHEET_ID       = '1VB_sgg-DvvG7AVKwXrq5wTfnuDWpuc1Vygl7_OcSSkg';
 const WHATSAPP_SHEET_ID  = '1ibvhwNmD0IwcK0LR3LJ77BEdshpXa0-uSjb2adkl7uo';
 const PROXY_URL = 'https://script.google.com/macros/s/AKfycbzc7EaBrdRv3bmdkTIf4ZMl1dWIpTmzL6_RKUAFFf4z9m74TafFxw4LYOmarBeON_KP/exec';
+const WRITE_URL = 'https://script.google.com/macros/s/AKfycbzLq5NhuCShA3KEmUtlLs2UWCvtcVbyFkME7JlzjxCrPEfqGEE6GXtmlPB3xrMv6C4AUw/exec';
 
 // Global fetch wrapper: aborts automatically after `ms` ms so no call ever hangs forever
 function fetchWT(url, opts, ms = 12000) {
@@ -11131,6 +11133,7 @@ async function renderCEOOverview() {
           ? `<span class="ceo-badge cc">CC</span><button onclick="moveToAds('${c.name.replace(/'/g,"\\'")}');event.stopPropagation()" style="background:none;border:1px solid rgba(251,146,60,0.4);color:#f97316;cursor:pointer;font-size:0.58rem;padding:1px 6px;border-radius:5px;line-height:1.5;font-family:'DM Mono',monospace;white-space:nowrap" title="Move to Ads Only">→ Ads</button>`
           : `<span class="ceo-badge no-cc">Ads</span><button onclick="removeFromAds('${c.name.replace(/'/g,"\\'")}');event.stopPropagation()" style="background:none;border:1px solid rgba(99,102,241,0.4);color:#6366f1;cursor:pointer;font-size:0.58rem;padding:1px 6px;border-radius:5px;line-height:1.5;font-family:'DM Mono',monospace;white-space:nowrap" title="Move back to CC">↩ CC</button>`}
         <button class="ceo-action-btn pause" onclick="_ceoPauseClient('${c.name.replace(/'/g,"\\'")}')">⏸ Pause</button>
+        <button class="ceo-action-btn churn" onclick="_ceoChurnClient('${c.name.replace(/'/g,"\\'")}')">✕ Churn</button>
         ${(() => {
           const _pkg = getEffectivePkg(c.name);
           return _pkg && _pkg.type === 'programme'
@@ -11417,35 +11420,53 @@ function _ceoToggleSocialClient(name, add) {
   localStorage.setItem(key, JSON.stringify(list));
 }
 
-// ── CEO Pause / Make Active ────────────────────────
-async function _updateClientStatusInSheet(clientName, status) {
+// ── CEO Pause / Churn / Reactivate — write to Google Sheet ────────────────────────
+async function _writeClientAction(action, name) {
   try {
-    await fetchWT(PROXY_URL, {
+    const today = new Date();
+    const dd = String(today.getDate()).padStart(2,'0');
+    const mm = String(today.getMonth()+1).padStart(2,'0');
+    const yyyy = today.getFullYear();
+    const date = `${dd}/${mm}/${yyyy}`;
+    const res = await fetch(WRITE_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ action: 'updateClientStatus', clientName, status })
+      body: JSON.stringify({ action, client: name, date })
     });
-  } catch(_) {}
+    const json = await res.json();
+    if (!json.success) console.warn('Sheet write failed:', json.error);
+  } catch(e) { console.warn('Sheet write error:', e); }
 }
 
 function _ceoPauseClient(name) {
   const reason = prompt(`Reason for pausing ${name}? (optional — press OK to skip)`) ?? null;
   if (reason === null) return; // cancelled
   _pauseClient(name, reason.trim());
-  // Remove from live call/appt accounts immediately
   ROSE_ACCOUNTS   = ROSE_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
   AYESSA_ACCOUNTS  = AYESSA_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
   RACHEL_ACCOUNTS  = RACHEL_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
-  // Write status to Google Sheet
-  _updateClientStatusInSheet(name, 'Paused');
+  _writeClientAction('pause', name);
   renderCEOOverview();
+}
+
+function _ceoChurnClient(name) {
+  if (!confirm(`Mark "${name}" as churned? This will write today's date to the Google Sheet.`)) return;
+  // Add to local churned list so dashboard updates immediately
+  try {
+    const list = JSON.parse(localStorage.getItem('qj_churned_clients') || '[]');
+    if (!list.includes(name)) list.push(name);
+    localStorage.setItem('qj_churned_clients', JSON.stringify(list));
+  } catch(_) {}
+  ROSE_ACCOUNTS   = ROSE_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
+  AYESSA_ACCOUNTS  = AYESSA_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
+  RACHEL_ACCOUNTS  = RACHEL_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
+  _writeClientAction('churn', name);
+  fetchClientsData().then(() => renderCEOOverview());
 }
 
 function _ceoMakeActiveClient(name) {
   _unpauseClient(name);
-  // Write status back to Google Sheet
-  _updateClientStatusInSheet(name, 'Active');
-  // Rebuild accounts list from sheet then re-render
+  _writeClientAction('reactivate', name);
   fetchClientsData().then(() => renderCEOOverview());
 }
 
@@ -11473,14 +11494,12 @@ function _ceoReactivateClient(name) {
     localStorage.setItem('qj_off_projects', JSON.stringify(off));
   } catch(_) {}
 
-  // Update Google Sheet status back to Active
-  _updateClientStatusInSheet(name, 'Active');
-
-  // Refresh and re-render
+  _writeClientAction('reactivate', name);
   fetchClientsData().then(() => renderCEOOverview());
 }
 
 window._ceoPauseClient      = _ceoPauseClient;
+window._ceoChurnClient      = _ceoChurnClient;
 window._ceoMakeActiveClient = _ceoMakeActiveClient;
 window._ceoReactivateClient = _ceoReactivateClient;
 
