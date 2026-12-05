@@ -10780,9 +10780,31 @@ function _buildRetentionSection() {
   const sheetData = window._ceoClientsData || { clients: [], churnedClients: [], mrrByClient: {} };
   const { clients, churnedClients, mrrByClient } = sheetData;
 
-  // Build a lookup of signDate + churnDate from _clientsRaw (has both for all statuses)
+  // Build sign/churn date map — primary source is CEO data (always available on this tab),
+  // supplemented by _clientsRaw if it's been populated by the Calls tab.
   const rawMap = {};
-  (window._clientsRaw || []).forEach(c => { rawMap[(c.name||'').toLowerCase()] = c; });
+  // Active clients: signDate = billingStartDate || liveDate from CEO data
+  for (const c of clients) {
+    rawMap[c.name.toLowerCase()] = {
+      signDate:  c.billingStartDate || c.liveDate || '',
+      churnDate: ''
+    };
+  }
+  // Churned clients: churnDate from CEO data; signDate unknown until supplemented below
+  for (const c of churnedClients) {
+    const existing = rawMap[c.name.toLowerCase()] || { signDate: '', churnDate: '' };
+    rawMap[c.name.toLowerCase()] = {
+      signDate:  existing.signDate || '',
+      churnDate: c.churnDate || ''
+    };
+  }
+  // Supplement with _clientsRaw if available (fills in signDate for churned clients)
+  for (const c of (window._clientsRaw || [])) {
+    const key = (c.name || '').toLowerCase();
+    if (!rawMap[key]) rawMap[key] = { signDate: '', churnDate: '' };
+    if (!rawMap[key].signDate  && c.signDate)  rawMap[key].signDate  = c.signDate;
+    if (!rawMap[key].churnDate && c.churnDate) rawMap[key].churnDate = c.churnDate;
+  }
 
   const parseD = s => {
     if (!s) return null;
