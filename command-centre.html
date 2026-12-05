@@ -11025,8 +11025,9 @@ async function renderCEOOverview() {
   });
   const visibleClients = clients.filter(c => !_mergedInto[c.name.toLowerCase()]);
 
-  const ccClients    = visibleClients.filter(c => c.hasCC && !isNonCC(c.name));
-  const nonCCClients = visibleClients.filter(c => isNonCC(c.name));
+  const isAdsOnly    = c => (c.agent||'').toLowerCase() === 'ads only' || isNonCC(c.name);
+  const ccClients    = visibleClients.filter(c => c.hasCC && !isAdsOnly(c));
+  const nonCCClients = visibleClients.filter(c => isAdsOnly(c));
   const total  = visibleClients.length;
   const onCC   = ccClients.length;
   const offCC  = nonCCClients.length;
@@ -11154,13 +11155,13 @@ async function renderCEOOverview() {
       })()}
     </div>`;
 
-  const roseCC    = visibleClients.filter(c => (c.agent||'').toLowerCase()==='rose'   && !isNonCC(c.name));
-  const ayessaCC   = visibleClients.filter(c => (c.agent||'').toLowerCase()==='ayessa'  && !isNonCC(c.name));
-  const rachelCC   = visibleClients.filter(c => (c.agent||'').toLowerCase()==='rachel'  && !isNonCC(c.name));
-  const roseAds   = visibleClients.filter(c => (c.agent||'').toLowerCase()==='rose'   && isNonCC(c.name));
-  const ayessaAds  = visibleClients.filter(c => (c.agent||'').toLowerCase()==='ayessa'  && isNonCC(c.name));
-  const rachelAds  = visibleClients.filter(c => (c.agent||'').toLowerCase()==='rachel'  && isNonCC(c.name));
-  const nonCCClients2 = visibleClients.filter(c => isNonCC(c.name));
+  const roseCC    = visibleClients.filter(c => (c.agent||'').toLowerCase()==='rose'   && !isAdsOnly(c));
+  const ayessaCC   = visibleClients.filter(c => (c.agent||'').toLowerCase()==='ayessa'  && !isAdsOnly(c));
+  const rachelCC   = visibleClients.filter(c => (c.agent||'').toLowerCase()==='rachel'  && !isAdsOnly(c));
+  const roseAds   = visibleClients.filter(c => (c.agent||'').toLowerCase()==='rose'   && isAdsOnly(c));
+  const ayessaAds  = visibleClients.filter(c => (c.agent||'').toLowerCase()==='ayessa'  && isAdsOnly(c));
+  const rachelAds  = visibleClients.filter(c => (c.agent||'').toLowerCase()==='rachel'  && isAdsOnly(c));
+  const nonCCClients2 = visibleClients.filter(c => isAdsOnly(c));
 
   el.innerHTML = `
   <div class="main" style="padding-top:1.5rem">
