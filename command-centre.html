@@ -2005,7 +2005,9 @@ async function fetchClientsData() {
       const billingStart = String(rows[i][26] || '').trim();
       const churnDate    = String(rows[i][29] || '').trim();
       const signDate     = billingStart || liveDate;
-      if (name) window._clientsRaw.push({ name, agent, chatId, status, signDate, churnDate });
+      // Map Jules → Rose in stored agent so all views are consistent
+      const displayAgent = agent === 'Jules' ? 'Rose' : agent;
+      if (name) window._clientsRaw.push({ name, agent: displayAgent, chatId, status, signDate, churnDate });
       // Use sheet status only (not localStorage) for cross-browser consistency
       if (!name || status === 'Churned') continue;
       if (isNonCC(name)) continue;
