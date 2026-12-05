@@ -10585,14 +10585,12 @@ function renderAdClientsPage() {
   const el = document.getElementById('app-ad-clients');
   if (!el) return;
 
-  // Collect ads-only clients from all sources
-  let localAdsOnly = [];
-  try { localAdsOnly = JSON.parse(localStorage.getItem('qj_ads_only_clients') || '[]'); } catch(_) {}
+  // Collect ads-only clients from sheet only (no localStorage — cross-browser consistent)
   const sheetAdsOnly = (window._clientsRaw || [])
     .filter(c => (c.agent || '') === 'Ads Only' && c.status !== 'Churned')
     .map(c => c.name);
   const seen = new Set();
-  const allAdsOnly = [...NON_CC_CLIENTS, ...localAdsOnly, ...sheetAdsOnly].filter(name => {
+  const allAdsOnly = [...NON_CC_CLIENTS, ...sheetAdsOnly].filter(name => {
     const key = name.toLowerCase().replace(/\s+/g,'');
     if (seen.has(key)) return false;
     seen.add(key);
@@ -10757,25 +10755,34 @@ function _ceoBuildMonthlyMetrics() {
   const monthName = ref.toLocaleDateString('en-AU', { month: 'long', year: 'numeric' });
   const inMonth   = d => { const dt = new Date(d); return dt.getFullYear()===yr && dt.getMonth()===mo; };
 
-  const signups = (JSON.parse(localStorage.getItem('qj_signup_events') || '[]')).filter(e => inMonth(e.date));
-  const churns  = (JSON.parse(localStorage.getItem('qj_churn_events')  || '[]')).filter(e => inMonth(e.date));
+  // Use sheet data (window._ceoClientsData) — no localStorage, consistent across all browsers
+  const _sheetData   = window._ceoClientsData || { clients: [], churnedClients: [], mrrByClient: {} };
+  const _parseD      = s => { if (!s) return null; const p = parseDateStr(s); return p || null; };
 
+  const signups = _sheetData.clients.filter(c => {
+    const d = _parseD(c.billingStartDate) || _parseD(c.liveDate);
+    return d && d.getFullYear() === yr && d.getMonth() === mo;
+  });
+  const churns = _sheetData.churnedClients.filter(c => {
+    const d = _parseD(c.churnDate);
+    return d && d.getFullYear() === yr && d.getMonth() === mo;
+  });
+
+  const getMRR  = c => _sheetData.mrrByClient[(c.name||'').toLowerCase()] || c.mrr || 0;
   const signedCount  = signups.length;
   const churnedCount = churns.length;
-  const mrrAdded     = signups.reduce((s,e) => s + (parseFloat(e.mrr)        || 0), 0);
-  const cashIn       = signups.reduce((s,e) => s + (parseFloat(e.cash)       || 0), 0);
-  const contracted   = signups.reduce((s,e) => s + (parseFloat(e.contracted) || 0), 0);
-  const mrrLost      = churns.reduce( (s,e) => s + (parseFloat(e.mrrLost)    || 0), 0);
+  const mrrAdded     = signups.reduce((s, c) => s + getMRR(c), 0);
+  const mrrLost      = churns.reduce( (s, c) => s + getMRR(c), 0);
   const netMRR       = mrrAdded - mrrLost;
   const churnPct     = signedCount > 0 ? Math.round((churnedCount / signedCount) * 100) : 0;
   const barColor     = churnPct === 0 ? 'var(--green)' : churnPct < 50 ? 'var(--amber)' : 'var(--red)';
   const netColor     = netMRR >= 0 ? 'green' : 'red';
 
   const fmt = n => { const v = parseFloat(n) || 0; if (v >= 1e9) return '$' + (v/1e9).toFixed(1).replace(/\.0$/,'') + 'b'; if (v >= 1e6) return '$' + (v/1e6).toFixed(1).replace(/\.0$/,'') + 'm'; if (v >= 1000) return '$' + (v/1000).toFixed(1).replace(/\.0$/,'') + 'k'; return '$' + Math.round(v).toLocaleString(); };
-  const fmtDate = iso => { try { const d = new Date(iso); return d.toLocaleDateString('en-AU',{day:'numeric',month:'short'}); } catch(e) { return ''; } };
+  const fmtDate = raw => { try { const d = _parseD(raw); return d ? d.toLocaleDateString('en-AU',{day:'numeric',month:'short'}) : ''; } catch(e) { return ''; } };
 
-  const signupRows = signups.map(e => `<div class="ceo-event-row"><span class="ceo-event-dot green"></span><span style="color:var(--text)">${e.name}</span><span style="color:var(--muted);font-size:0.65rem;margin-left:6px">${fmtDate(e.date)}</span><span style="color:var(--muted);margin-left:auto;font-size:0.68rem">${e.mrr?fmt(e.mrr)+'/mo':''}${e.contracted?' · '+fmt(e.contracted)+' contract':''}${e.cash?' · '+fmt(e.cash)+' UF':''}</span></div>`).join('');
-  const churnRows  = churns.map(e  => `<div class="ceo-event-row"><span class="ceo-event-dot red"></span><span style="color:var(--text)">${e.name}</span><span style="color:var(--muted);font-size:0.65rem;margin-left:6px">${fmtDate(e.date)}</span><span style="color:var(--red);margin-left:auto">−${fmt(e.mrrLost||0)}/mo</span></div>`).join('');
+  const signupRows = signups.map(c => `<div class="ceo-event-row"><span class="ceo-event-dot green"></span><span style="color:var(--text)">${c.name}</span><span style="color:var(--muted);font-size:0.65rem;margin-left:6px">${fmtDate(c.billingStartDate||c.liveDate)}</span><span style="color:var(--muted);margin-left:auto;font-size:0.68rem">${getMRR(c)?fmt(getMRR(c))+'/mo':''}</span></div>`).join('');
+  const churnRows  = churns.map(c  => `<div class="ceo-event-row"><span class="ceo-event-dot red"></span><span style="color:var(--text)">${c.name}</span><span style="color:var(--muted);font-size:0.65rem;margin-left:6px">${fmtDate(c.churnDate)}</span><span style="color:var(--red);margin-left:auto">${getMRR(c)?'−'+fmt(getMRR(c))+'/mo':''}</span></div>`).join('');
 
   return `
   <div id="ceo-metrics-panel">
@@ -10818,16 +10825,6 @@ function _ceoBuildMonthlyMetrics() {
         <div class="ceo-mrr-label">Net MRR</div>
         <div class="ceo-mrr-val">${netMRR !== 0 ? (netMRR > 0 ? '+' : '') + fmt(netMRR) : '—'}</div>
         <div class="ceo-mrr-sub">change this period</div>
-      </div>
-      <div class="ceo-mrr-card green">
-        <div class="ceo-mrr-label">Cash Collected UF</div>
-        <div class="ceo-mrr-val">${cashIn > 0 ? fmt(cashIn) : '—'}</div>
-        <div class="ceo-mrr-sub">upfront</div>
-      </div>
-      <div class="ceo-mrr-card accent">
-        <div class="ceo-mrr-label">Contracted Value</div>
-        <div class="ceo-mrr-val">${contracted > 0 ? fmt(contracted) : '—'}</div>
-        <div class="ceo-mrr-sub">total contracts</div>
       </div>
     </div>
     ${signups.length || churns.length ? `
@@ -10919,8 +10916,9 @@ async function renderCEOOverview() {
         churnedClients.push({ name: n, agent: '—', churnDate: '' });
     });
     // Paused is now driven entirely by sheet status — localStorage paused list not merged
-    // Cache the fresh result
+    // Store on window for _ceoBuildMonthlyMetrics (sheet-based, browser-consistent)
     if (clients.length > 0) {
+      window._ceoClientsData = { clients, churnedClients, mrrByClient };
       try { localStorage.setItem('qj_ceo_clients_cache', JSON.stringify({ clients, churnedClients, pausedClients, mrrByClient, ts: Date.now() })); } catch(_) {}
     }
   } catch(e) {
@@ -10932,6 +10930,7 @@ async function renderCEOOverview() {
         churnedClients = cached.churnedClients || [];
         pausedClients  = cached.pausedClients  || [];
         mrrByClient    = cached.mrrByClient    || {};
+        window._ceoClientsData = { clients, churnedClients, mrrByClient };
         _ceoFromCache  = true;
       }
     } catch(_) {}
