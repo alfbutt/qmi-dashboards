@@ -27,8 +27,8 @@
     --border2: rgba(0,0,0,0.13);
     --text: #1a1917;
     --muted: #78746a;
-    --jules: #b5870d;
-    --jules-glow: rgba(181,135,13,0.15);
+    --rose: #b5870d;
+    --rose-glow: rgba(181,135,13,0.15);
     --ayessa: #9a7014;
     --ayessa-glow: rgba(154,112,20,0.15);
     --rachel: #1a9e82;
@@ -208,7 +208,7 @@
     font-size:0.6rem; font-family:'DM Mono',monospace; letter-spacing:0.08em;
     text-transform:uppercase; padding:2px 8px; border-radius:100px;
   }
-  .client-badge.jules { background:rgba(181,135,13,0.12); color:var(--jules); border:1px solid rgba(181,135,13,0.25); }
+  .client-badge.rose { background:rgba(181,135,13,0.12); color:var(--rose); border:1px solid rgba(181,135,13,0.25); }
   .client-badge.ayessa { background:rgba(154,112,20,0.12); color:var(--ayessa); border:1px solid rgba(154,112,20,0.25); }
   .client-badge.rachel { background:rgba(26,158,130,0.12); color:var(--rachel); border:1px solid rgba(26,158,130,0.25); }
   .client-badge.active-badge { background:rgba(52,211,153,0.1); color:var(--green); border:1px solid rgba(52,211,153,0.2); }
@@ -780,30 +780,36 @@
   .today-banner { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
   .agent-card { border-radius: 16px; padding: 1.5rem; border: 1px solid var(--border2); position: relative; overflow: hidden; }
   .agent-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
-  .agent-card.jules { background: linear-gradient(135deg, rgba(181,135,13,0.06), var(--surface)); }
-  .agent-card.jules::before { background: var(--jules); }
+  .agent-card.rose { background: linear-gradient(135deg, rgba(181,135,13,0.06), var(--surface)); }
+  .agent-card.rose::before { background: var(--rose); }
   .agent-card.rachel { background: linear-gradient(135deg, rgba(26,158,130,0.06), var(--surface)); }
   .agent-card.rachel::before { background: var(--rachel); }
   .agent-card.ayessa { background: linear-gradient(135deg, rgba(154,112,20,0.06), var(--surface)); }
   .agent-card.ayessa::before { background: var(--ayessa); }
   .agent-name { font-size: 0.7rem; font-family: 'DM Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.75rem; }
-  .agent-card.jules .agent-name { color: var(--jules); }
+  .agent-card.rose .agent-name { color: var(--rose); }
   .agent-card.ayessa .agent-name { color: var(--ayessa); }
   .agent-card.rachel .agent-name { color: var(--rachel); }
   .agent-count { font-size: 3.5rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin-bottom: 0.25rem; }
-  .agent-card.jules .agent-count { color: var(--jules); }
+  .agent-card.rose .agent-count { color: var(--rose); }
   .agent-card.ayessa .agent-count { color: var(--ayessa); }
   .agent-card.rachel .agent-count { color: var(--rachel); }
   .agent-sub { font-size: 0.78rem; color: var(--muted); }
   .agent-clients { margin-top: 1rem; font-size: 0.75rem; color: var(--muted); font-family: 'DM Mono', monospace; line-height: 1.7; }
   .agent-appt-stat { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border2); }
+  .agent-s2l-stat { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border2); display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .agent-s2l-num { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin-bottom: 0.15rem; }
+  .agent-card.rose .agent-s2l-num { color: var(--rose); }
+  .agent-card.ayessa .agent-s2l-num { color: var(--ayessa); }
+  .agent-card.rachel .agent-s2l-num { color: var(--rachel); }
+  .agent-s2l-label { font-size: 0.6rem; font-family: 'DM Mono', monospace; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
   .agent-appt-count { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1; margin-bottom: 0.2rem; }
-  .agent-card.jules .agent-appt-count { color: var(--jules); opacity: 0.8; }
+  .agent-card.rose .agent-appt-count { color: var(--rose); opacity: 0.8; }
   .agent-card.ayessa .agent-appt-count { color: var(--ayessa); opacity: 0.8; }
   .agent-card.rachel .agent-appt-count { color: var(--rachel); opacity: 0.8; }
   .agent-appt-label { font-size: 0.72rem; color: var(--muted); }
   .leader-tag { display:inline-block; font-size:0.65rem; padding:2px 8px; border-radius:100px; font-family:'DM Mono',monospace; margin-left:8px; vertical-align:middle; }
-  .leader-tag.jules { background:var(--jules-glow); color:var(--jules); border:1px solid rgba(181,135,13,0.3); }
+  .leader-tag.rose { background:var(--rose-glow); color:var(--rose); border:1px solid rgba(181,135,13,0.3); }
   .leader-tag.ayessa { background:var(--ayessa-glow); color:var(--ayessa); border:1px solid rgba(154,112,20,0.3); }
   .leader-tag.rachel { background:var(--rachel-glow); color:var(--rachel); border:1px solid rgba(26,158,130,0.3); }
 
@@ -835,7 +841,7 @@
   td:first-child { text-align: left; color: var(--text); font-size: 0.78rem; }
   tr:last-child td { border-bottom: none; }
   tr:hover td { background: var(--surface2); }
-  .val-jules { color: var(--jules); }
+  .val-rose { color: var(--rose); }
   .val-ayessa { color: var(--ayessa); }
   .val-rachel { color: var(--rachel); }
   .val-total { color: var(--text); font-weight: 600; }
@@ -846,7 +852,7 @@
   .client-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
   .client-section { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
   .client-header { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); font-size: 0.68rem; font-family: 'DM Mono', monospace; letter-spacing: 0.1em; text-transform: uppercase; }
-  .client-header.jules { color: var(--jules); }
+  .client-header.rose { color: var(--rose); }
   .client-header.ayessa { color: var(--ayessa); }
   .client-header.rachel { color: var(--rachel); }
   .client-row { display:flex; align-items:center; justify-content:space-between; padding:0.65rem 1.5rem; border-bottom:1px solid var(--border); font-size:0.78rem; }
@@ -1232,7 +1238,7 @@
   .ceo-badge.active  { background:rgba(22,163,74,0.08);  color:var(--green); border-color:rgba(22,163,74,0.25); }
   .ceo-badge.cc      { background:rgba(181,135,13,0.08); color:var(--accent); border-color:rgba(181,135,13,0.25); }
   .ceo-badge.no-cc   { background:rgba(217,119,6,0.08);  color:var(--amber); border-color:rgba(217,119,6,0.25); }
-  .ceo-badge.jules   { background:rgba(181,135,13,0.06); color:var(--jules); border-color:rgba(181,135,13,0.18); }
+  .ceo-badge.rose   { background:rgba(181,135,13,0.06); color:var(--rose); border-color:rgba(181,135,13,0.18); }
   .ceo-badge.ayessa  { background:rgba(154,112,20,0.06); color:var(--ayessa); border-color:rgba(154,112,20,0.18); }
   .ceo-badge.rachel  { background:rgba(26,158,130,0.06); color:var(--rachel); border-color:rgba(26,158,130,0.18); }
   .ceo-badge.paused  { background:rgba(251,191,36,0.1); color:var(--amber); border-color:rgba(251,191,36,0.3); }
@@ -1755,11 +1761,11 @@ function fetchWT(url, opts, ms = 12000) {
 const CLIENTS_SHEET_ID = '1wA5UlvTW0gQqqEL0rJNjHz3191ggmAAqXno9T-_yErw';
 
 // Fallback hardcoded lists — used if Clients sheet cannot be reached
-const JULES_FALLBACK  = ["PrimeBuild Solutions","Quality Custom Homes","Quality Custom Homes PTY LTD","Spa Space","Streamline Building Projects","Imperial Renovations","Imperial Bathrooms","Favourite Home","Kogalo Renovations","Boss Carpentry Group"];
+const ROSE_FALLBACK  = ["PrimeBuild Solutions","Quality Custom Homes","Quality Custom Homes PTY LTD","Spa Space","Streamline Building Projects","Imperial Renovations","Imperial Bathrooms","Favourite Home","Kogalo Renovations","Boss Carpentry Group"];
 const AYESSA_FALLBACK = ["Buildavate","Allspec Homes","Silk Touch Joinery","Barco Build","Renovate Right Homes","Rapid Bathroom Specialist"];
 
 // Permanently pinned clients — always merged into the live list even after sheet loads
-const JULES_PERMANENT   = ["Boss Carpentry Group"];
+const ROSE_PERMANENT   = ["Boss Carpentry Group"];
 const AYESSA_PERMANENT  = [];
 
 // Hardcoded paused clients — excluded everywhere regardless of sheet or localStorage
@@ -1774,8 +1780,8 @@ const AGENT_OVERRIDES = {
   "Citiwide Group Aust": "Ayessa",
   "CitiWide Group Aust": "Ayessa",
   "Better Building":     "Ayessa",
-  "CK | Home Renovations": "Jules",
-  "Elegance Tiles and Bath Warehouse (Full House Renovation)": "Jules",
+  "CK | Home Renovations": "Rose",
+  "Elegance Tiles and Bath Warehouse (Full House Renovation)": "Rose",
   "UrbanRise Property":  "Ayessa",
   "Auspro Windows":      "Ayessa"
 };
@@ -1950,7 +1956,7 @@ function _clearOwed(name) {
 window._logOwed   = _logOwed;
 window._clearOwed = _clearOwed;
 const _isHardPaused = n => PAUSED_HARDCODED.some(p => p.toLowerCase() === (n||'').toLowerCase());
-let JULES_ACCOUNTS   = JULES_FALLBACK.filter(n => !_churnedLocally(n) && !_pausedLocally(n) && !_isHardPaused(n));
+let ROSE_ACCOUNTS   = ROSE_FALLBACK.filter(n => !_churnedLocally(n) && !_pausedLocally(n) && !_isHardPaused(n));
 let AYESSA_ACCOUNTS  = AYESSA_FALLBACK.filter(n => !_churnedLocally(n) && !_pausedLocally(n) && !_isHardPaused(n));
 let RACHEL_ACCOUNTS  = [];
 // Apply localStorage agent overrides to fallback lists
@@ -1958,10 +1964,10 @@ let RACHEL_ACCOUNTS  = [];
   const ov = _getLocalAgentOverrides();
   for (const [client, agent] of Object.entries(ov)) {
     const lc = client.toLowerCase();
-    JULES_ACCOUNTS   = JULES_ACCOUNTS.filter(a => a.toLowerCase() !== lc);
+    ROSE_ACCOUNTS   = ROSE_ACCOUNTS.filter(a => a.toLowerCase() !== lc);
     AYESSA_ACCOUNTS  = AYESSA_ACCOUNTS.filter(a => a.toLowerCase() !== lc);
     RACHEL_ACCOUNTS  = RACHEL_ACCOUNTS.filter(a => a.toLowerCase() !== lc);
-    if (agent === 'Jules'   && !JULES_ACCOUNTS.some(a => a.toLowerCase() === lc))   JULES_ACCOUNTS.push(client);
+    if (agent === 'Rose'   && !ROSE_ACCOUNTS.some(a => a.toLowerCase() === lc))   ROSE_ACCOUNTS.push(client);
     if (agent === 'Ayessa'  && !AYESSA_ACCOUNTS.some(a => a.toLowerCase() === lc))  AYESSA_ACCOUNTS.push(client);
     if (agent === 'Rachel'  && !RACHEL_ACCOUNTS.some(a => a.toLowerCase() === lc))  RACHEL_ACCOUNTS.push(client);
   }
@@ -1972,7 +1978,7 @@ async function fetchClientsData() {
     const res  = await fetchWT(`${PROXY_URL}?id=${CLIENTS_SHEET_ID}&sheet=Clients`);
     const rows = await res.json();
     if (!Array.isArray(rows) || rows.length < 2) return;
-    const jules = [], ayessa = [], rachel = [];
+    const rose = [], ayessa = [], rachel = [];
     // Store raw client data (including chatIds) for WhatsApp scraping
     window._clientsRaw = [];
     for (let i = 1; i < rows.length; i++) {
@@ -1985,26 +1991,26 @@ async function fetchClientsData() {
       if (isNonCC(name)) continue; // non-CC clients excluded from call centre views
       const effectiveAgent = _getLocalAgentOverrides()[name] || AGENT_OVERRIDES[name] || agent;
       if (effectiveAgent === 'Ads Only') continue; // ads-only clients excluded from call centre views
-      if (effectiveAgent === 'Jules')   jules.push(name);
+      if (effectiveAgent === 'Rose')   rose.push(name);
       if (effectiveAgent === 'Ayessa')  ayessa.push(name);
       if (effectiveAgent === 'Rachel')  rachel.push(name);
     }
-    if (jules.length > 0 || ayessa.length > 0 || rachel.length > 0) {
-      JULES_ACCOUNTS   = jules;
+    if (rose.length > 0 || ayessa.length > 0 || rachel.length > 0) {
+      ROSE_ACCOUNTS   = rose;
       AYESSA_ACCOUNTS  = ayessa;
       RACHEL_ACCOUNTS  = rachel;
     }
     // Always merge permanently-pinned clients that may not be in the sheet yet
-    for (const p of JULES_PERMANENT)  { if (!JULES_ACCOUNTS.some(a=>a.toLowerCase()===p.toLowerCase()))  JULES_ACCOUNTS.push(p); }
+    for (const p of ROSE_PERMANENT)  { if (!ROSE_ACCOUNTS.some(a=>a.toLowerCase()===p.toLowerCase()))  ROSE_ACCOUNTS.push(p); }
     for (const p of AYESSA_PERMANENT) { if (!AYESSA_ACCOUNTS.some(a=>a.toLowerCase()===p.toLowerCase())) AYESSA_ACCOUNTS.push(p); }
     // Re-apply localStorage overrides on top of sheet data
     const _localOv = _getLocalAgentOverrides();
     for (const [client, agent] of Object.entries(_localOv)) {
       const lc = client.toLowerCase();
-      JULES_ACCOUNTS   = JULES_ACCOUNTS.filter(a => a.toLowerCase() !== lc);
+      ROSE_ACCOUNTS   = ROSE_ACCOUNTS.filter(a => a.toLowerCase() !== lc);
       AYESSA_ACCOUNTS  = AYESSA_ACCOUNTS.filter(a => a.toLowerCase() !== lc);
       RACHEL_ACCOUNTS  = RACHEL_ACCOUNTS.filter(a => a.toLowerCase() !== lc);
-      if (agent === 'Jules'  && !JULES_ACCOUNTS.some(a => a.toLowerCase() === lc))   JULES_ACCOUNTS.push(client);
+      if (agent === 'Rose'  && !ROSE_ACCOUNTS.some(a => a.toLowerCase() === lc))   ROSE_ACCOUNTS.push(client);
       if (agent === 'Ayessa' && !AYESSA_ACCOUNTS.some(a => a.toLowerCase() === lc))  AYESSA_ACCOUNTS.push(client);
       if (agent === 'Rachel' && !RACHEL_ACCOUNTS.some(a => a.toLowerCase() === lc))  RACHEL_ACCOUNTS.push(client);
     }
@@ -2080,21 +2086,21 @@ function getAgent(name) {
   const overrideKey = Object.keys(AGENT_OVERRIDES).find(k => k.toLowerCase() === n);
   if (overrideKey) return AGENT_OVERRIDES[overrideKey];
   // Exact match against loaded accounts
-  if (JULES_ACCOUNTS.some(a=>a.toLowerCase()===n))   return 'Jules';
+  if (ROSE_ACCOUNTS.some(a=>a.toLowerCase()===n))   return 'Rose';
   if (AYESSA_ACCOUNTS.some(a=>a.toLowerCase()===n))  return 'Ayessa';
   if (RACHEL_ACCOUNTS.some(a=>a.toLowerCase()===n))  return 'Rachel';
   // Normalise & ↔ and, then retry (handles GHL name variants)
   const withAnd = n.replace(/\s*&\s*/g,' and ').replace(/\s+/g,' ').trim();
   const withAmp = n.replace(/\band\b/g,'&').replace(/\s+/g,' ').trim();
   for (const alt of [withAnd, withAmp]) {
-    if (JULES_ACCOUNTS.some(a=>a.toLowerCase()===alt))   return 'Jules';
+    if (ROSE_ACCOUNTS.some(a=>a.toLowerCase()===alt))   return 'Rose';
     if (AYESSA_ACCOUNTS.some(a=>a.toLowerCase()===alt))  return 'Ayessa';
     if (RACHEL_ACCOUNTS.some(a=>a.toLowerCase()===alt))  return 'Rachel';
   }
   // Check CLIENT_ALIASES
   const aliased = (CLIENT_ALIASES[n]||'').toLowerCase();
   if (aliased) {
-    if (JULES_ACCOUNTS.some(a=>a.toLowerCase()===aliased))   return 'Jules';
+    if (ROSE_ACCOUNTS.some(a=>a.toLowerCase()===aliased))   return 'Rose';
     if (AYESSA_ACCOUNTS.some(a=>a.toLowerCase()===aliased))  return 'Ayessa';
     if (RACHEL_ACCOUNTS.some(a=>a.toLowerCase()===aliased))  return 'Rachel';
   }
@@ -2197,8 +2203,8 @@ async function fetchCallsData() {
     const today = getTodayStr();
     const agentDay={}, agentWeek={}, agentMonth={}, subMonth={}, subDay={};
     const agentDayIn={}, agentWeekIn={}, agentMonthIn={};
-    const todayJules={total:0,clients:[]}, todayAyessa={total:0,clients:[]}, todayRachel={total:0,clients:[]};
-    const todayJulesIn={total:0}, todayAyessaIn={total:0}, todayRachelIn={total:0};
+    const todayRose={total:0,clients:[]}, todayAyessa={total:0,clients:[]}, todayRachel={total:0,clients:[]};
+    const todayRoseIn={total:0}, todayAyessaIn={total:0}, todayRachelIn={total:0};
     const allDates=new Set(), allWeeks=new Set();
 
     for(let i=dataStart;i<rows.length;i++) {
@@ -2245,13 +2251,13 @@ async function fetchCallsData() {
 
       if(dStr===today) {
         if(!isInbound) {
-          const bucket = agent==='Jules'?todayJules:agent==='Rachel'?todayRachel:todayAyessa;
+          const bucket = agent==='Rose'?todayRose:agent==='Rachel'?todayRachel:todayAyessa;
           bucket.total++;
           const ex=bucket.clients.findIndex(c=>c.startsWith(subRaw+':'));
           if(ex>=0){const n=parseInt(bucket.clients[ex].split(': ')[1])+1;bucket.clients[ex]=`${subRaw}: ${n}`;}
           else bucket.clients.push(`${subRaw}: 1`);
         } else {
-          const b = agent==='Jules'?todayJulesIn:agent==='Rachel'?todayRachelIn:todayAyessaIn;
+          const b = agent==='Rose'?todayRoseIn:agent==='Rachel'?todayRachelIn:todayAyessaIn;
           b.total++;
         }
       }
@@ -2264,21 +2270,21 @@ async function fetchCallsData() {
     });
     const sortedMonths=["March","April","May","June","July","August","September","October","November","December"];
 
-    const julesClients={}, ayessaClients={}, rachelClients={};
-    for(const acc of JULES_ACCOUNTS)   { const k=CALLS_SHEET_NAME[acc]||acc; if(subMonth[k]) julesClients[acc]   = subMonth[k]; }
+    const roseClients={}, ayessaClients={}, rachelClients={};
+    for(const acc of ROSE_ACCOUNTS)   { const k=CALLS_SHEET_NAME[acc]||acc; if(subMonth[k]) roseClients[acc]   = subMonth[k]; }
     for(const acc of AYESSA_ACCOUNTS)  { const k=CALLS_SHEET_NAME[acc]||acc; if(subMonth[k]) ayessaClients[acc]  = subMonth[k]; }
     for(const acc of RACHEL_ACCOUNTS)  { const k=CALLS_SHEET_NAME[acc]||acc; if(subMonth[k]) rachelClients[acc]  = subMonth[k]; }
 
     return {
-      today:{jules:todayJules,ayessa:todayAyessa,rachel:todayRachel},
-      todayIn:{jules:todayJulesIn,ayessa:todayAyessaIn,rachel:todayRachelIn},
-      daily:{dates:sortedDates, jules:sortedDates.map(d=>(agentDay['Jules']||{})[d]||0), ayessa:sortedDates.map(d=>(agentDay['Ayessa']||{})[d]||0), rachel:sortedDates.map(d=>(agentDay['Rachel']||{})[d]||0)},
-      weekly:{weeks:sortedWeeks, jules:sortedWeeks.map(w=>(agentWeek['Jules']||{})[w]||0), ayessa:sortedWeeks.map(w=>(agentWeek['Ayessa']||{})[w]||0), rachel:sortedWeeks.map(w=>(agentWeek['Rachel']||{})[w]||0)},
-      monthly:{months:sortedMonths, jules:sortedMonths.map(m=>(agentMonth['Jules']||{})[m]||0), ayessa:sortedMonths.map(m=>(agentMonth['Ayessa']||{})[m]||0), rachel:sortedMonths.map(m=>(agentMonth['Rachel']||{})[m]||0)},
-      dailyIn:{dates:sortedDates, jules:sortedDates.map(d=>(agentDayIn['Jules']||{})[d]||0), ayessa:sortedDates.map(d=>(agentDayIn['Ayessa']||{})[d]||0), rachel:sortedDates.map(d=>(agentDayIn['Rachel']||{})[d]||0)},
-      weeklyIn:{weeks:sortedWeeks, jules:sortedWeeks.map(w=>(agentWeekIn['Jules']||{})[w]||0), ayessa:sortedWeeks.map(w=>(agentWeekIn['Ayessa']||{})[w]||0), rachel:sortedWeeks.map(w=>(agentWeekIn['Rachel']||{})[w]||0)},
-      monthlyIn:{months:sortedMonths, jules:sortedMonths.map(m=>(agentMonthIn['Jules']||{})[m]||0), ayessa:sortedMonths.map(m=>(agentMonthIn['Ayessa']||{})[m]||0), rachel:sortedMonths.map(m=>(agentMonthIn['Rachel']||{})[m]||0)},
-      julesClients, ayessaClients, rachelClients, subMonth, subDay,
+      today:{rose:todayRose,ayessa:todayAyessa,rachel:todayRachel},
+      todayIn:{rose:todayRoseIn,ayessa:todayAyessaIn,rachel:todayRachelIn},
+      daily:{dates:sortedDates, rose:sortedDates.map(d=>(agentDay['Rose']||{})[d]||0), ayessa:sortedDates.map(d=>(agentDay['Ayessa']||{})[d]||0), rachel:sortedDates.map(d=>(agentDay['Rachel']||{})[d]||0)},
+      weekly:{weeks:sortedWeeks, rose:sortedWeeks.map(w=>(agentWeek['Rose']||{})[w]||0), ayessa:sortedWeeks.map(w=>(agentWeek['Ayessa']||{})[w]||0), rachel:sortedWeeks.map(w=>(agentWeek['Rachel']||{})[w]||0)},
+      monthly:{months:sortedMonths, rose:sortedMonths.map(m=>(agentMonth['Rose']||{})[m]||0), ayessa:sortedMonths.map(m=>(agentMonth['Ayessa']||{})[m]||0), rachel:sortedMonths.map(m=>(agentMonth['Rachel']||{})[m]||0)},
+      dailyIn:{dates:sortedDates, rose:sortedDates.map(d=>(agentDayIn['Rose']||{})[d]||0), ayessa:sortedDates.map(d=>(agentDayIn['Ayessa']||{})[d]||0), rachel:sortedDates.map(d=>(agentDayIn['Rachel']||{})[d]||0)},
+      weeklyIn:{weeks:sortedWeeks, rose:sortedWeeks.map(w=>(agentWeekIn['Rose']||{})[w]||0), ayessa:sortedWeeks.map(w=>(agentWeekIn['Ayessa']||{})[w]||0), rachel:sortedWeeks.map(w=>(agentWeekIn['Rachel']||{})[w]||0)},
+      monthlyIn:{months:sortedMonths, rose:sortedMonths.map(m=>(agentMonthIn['Rose']||{})[m]||0), ayessa:sortedMonths.map(m=>(agentMonthIn['Ayessa']||{})[m]||0), rachel:sortedMonths.map(m=>(agentMonthIn['Rachel']||{})[m]||0)},
+      roseClients, ayessaClients, rachelClients, subMonth, subDay,
     };
   } catch(e){ console.warn('Calls fetch failed:',e); return null; }
 }
@@ -2302,7 +2308,7 @@ async function fetchTodayApptCounts() {
     let dateCol = -1, clientCol = -1;
 
     // Scan first 10 data rows to find the date column (DD/MM/YYYY) and
-    // the client column (value matching a known Jules/Ayessa account)
+    // the client column (value matching a known Rose/Ayessa account)
     for (let i = 1; i <= Math.min(10, rows.length - 1) && (dateCol < 0 || clientCol < 0); i++) {
       const r = rows[i];
       if (!r) continue;
@@ -2317,7 +2323,7 @@ async function fetchTodayApptCounts() {
     if (dateCol   < 0) dateCol   = 1;
     if (clientCol < 0) clientCol = 5;
 
-    let jules = 0, ayessa = 0, rachel = 0;
+    let rose = 0, ayessa = 0, rachel = 0;
     for (let i = 1; i < rows.length; i++) {
       const r = rows[i];
       if (!r) continue;
@@ -2326,11 +2332,11 @@ async function fetchTodayApptCounts() {
       const dStr = `${dateObj.getFullYear()}-${String(dateObj.getMonth()+1).padStart(2,'0')}-${String(dateObj.getDate()).padStart(2,'0')}`;
       if (dStr !== today) continue;
       const agent = getAgent(String(r[clientCol] || '').trim());
-      if (agent === 'Jules')  jules++;
+      if (agent === 'Rose')  rose++;
       else if (agent === 'Ayessa') ayessa++;
       else if (agent === 'Rachel') rachel++;
     }
-    return { jules, ayessa, rachel, source: 'raw' };
+    return { rose, ayessa, rachel, source: 'raw' };
 
   } catch(e) {
     // Raw tab unavailable — fall back to allTime delta against yesterday's close
@@ -2346,7 +2352,7 @@ function resetApptBaseline() {
 }
 
 function computeTodayApptDelta(apptsData) {
-  if (!apptsData) return { jules: 0, ayessa: 0, rachel: 0, julesClients: [], ayessaClients: [], rachelClients: [] };
+  if (!apptsData) return { rose: 0, ayessa: 0, rachel: 0, roseClients: [], ayessaClients: [], rachelClients: [] };
   const today    = getTodayStr();
   const currentJ = apptsData.jTotals.allTime;
   const currentA = apptsData.aTotals.allTime;
@@ -2354,7 +2360,7 @@ function computeTodayApptDelta(apptsData) {
 
   // Build per-client current allTime snapshot
   const currentClients = {};
-  [...(apptsData.julesClients||[]), ...(apptsData.ayessaClients||[]), ...(apptsData.rachelClients||[])].forEach(c => {
+  [...(apptsData.roseClients||[]), ...(apptsData.ayessaClients||[]), ...(apptsData.rachelClients||[])].forEach(c => {
     currentClients[c.name] = c.allTime;
   });
 
@@ -2363,13 +2369,13 @@ function computeTodayApptDelta(apptsData) {
 
   const stale = stored && stored.date === today &&
     JSON.stringify(stored.base_clients) === JSON.stringify(stored.last_clients) &&
-    (stored.last_jules !== stored.base_jules || stored.last_ayessa !== stored.base_ayessa);
+    (stored.last_rose !== stored.base_rose || stored.last_ayessa !== stored.base_ayessa);
 
   let baseJ, baseA, baseR, baseClients;
   if (!stored || stored.date !== today || stale) {
     baseJ = currentJ; baseA = currentA; baseR = currentR; baseClients = {...currentClients};
   } else {
-    baseJ       = stored.base_jules   ?? currentJ;
+    baseJ       = stored.base_rose   ?? currentJ;
     baseA       = stored.base_ayessa  ?? currentA;
     baseR       = stored.base_rachel  ?? currentR;
     baseClients = stored.base_clients ?? {...currentClients};
@@ -2377,13 +2383,13 @@ function computeTodayApptDelta(apptsData) {
 
   localStorage.setItem('qj_appts_today_baseline', JSON.stringify({
     date: today,
-    base_jules: baseJ,    base_ayessa: baseA,    base_rachel: baseR,
-    last_jules: currentJ, last_ayessa: currentA, last_rachel: currentR,
+    base_rose: baseJ,    base_ayessa: baseA,    base_rachel: baseR,
+    last_rose: currentJ, last_ayessa: currentA, last_rachel: currentR,
     base_clients: baseClients,
     last_clients: currentClients,
   }));
 
-  const julesClients  = (apptsData.julesClients||[])
+  const roseClients  = (apptsData.roseClients||[])
     .map(c => ({ name: c.name, delta: c.allTime - (baseClients[c.name] ?? c.allTime) }))
     .filter(c => c.delta > 0);
   const ayessaClients = (apptsData.ayessaClients||[])
@@ -2394,10 +2400,10 @@ function computeTodayApptDelta(apptsData) {
     .filter(c => c.delta > 0);
 
   return {
-    jules:  Math.max(0, currentJ - baseJ),
+    rose:  Math.max(0, currentJ - baseJ),
     ayessa: Math.max(0, currentA - baseA),
     rachel: Math.max(0, currentR - baseR),
-    julesClients,
+    roseClients,
     ayessaClients,
     rachelClients,
   };
@@ -2407,10 +2413,10 @@ async function refreshTodayApptCounts() {
   const raw = await fetchTodayApptCounts();
   const result = raw ?? computeTodayApptDelta(window._apptsData);
   window._todayApptsData = result;
-  const julesEl  = document.querySelector('.agent-card.jules  .agent-appt-count');
+  const roseEl  = document.querySelector('.agent-card.rose  .agent-appt-count');
   const ayessaEl = document.querySelector('.agent-card.ayessa .agent-appt-count');
   const rachelEl = document.querySelector('.agent-card.rachel .agent-appt-count');
-  if (julesEl)  julesEl.textContent  = result.jules;
+  if (roseEl)  roseEl.textContent  = result.rose;
   if (ayessaEl) ayessaEl.textContent = result.ayessa;
   if (rachelEl) rachelEl.textContent = result.rachel || 0;
 
@@ -2422,7 +2428,7 @@ async function refreshTodayApptCounts() {
     nameEl.innerHTML = clients.map(c => `${c.name}${c.delta > 1 ? ' ×' + c.delta : ''}`).join('<br>');
     nameEl.style.display = clients.length ? '' : 'none';
   }
-  patchApptClients('.agent-card.jules',  result.julesClients  || []);
+  patchApptClients('.agent-card.rose',  result.roseClients  || []);
   patchApptClients('.agent-card.ayessa', result.ayessaClients || []);
   patchApptClients('.agent-card.rachel', result.rachelClients || []);
   return result;
@@ -2432,6 +2438,45 @@ let _apptCountTimer = null;
 function _startApptCountRefresh() {
   clearInterval(_apptCountTimer);
   _apptCountTimer = setInterval(refreshTodayApptCounts, 2 * 60 * 1000);
+}
+
+// ════════════════════════════════════════════════
+// FETCH — SPEED TO LEAD + AVG CALL DURATION
+// Reads Call Data sheet: Col F=Company, G=Direction, H=Duration(secs), K=S2L(mins)
+// ════════════════════════════════════════════════
+async function fetchS2LStats() {
+  try {
+    const res = await fetchWT(`${PROXY_URL}?id=${ADS_SHEET_ID}&sheet=Call%20Data`, {}, 60000);
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (!Array.isArray(rows) || rows.length < 5) return null;
+
+    const stats = { Rose: { s2l: [], dur: [] }, Ayessa: { s2l: [], dur: [] }, Rachel: { s2l: [], dur: [] } };
+
+    // Rows 0–3 are banner header rows; data starts at row 4
+    // Source columns: 0=Month, 1=Date, 5=Company, 6=Direction, 7=Duration(secs), 10=S2L(mins)
+    for (let i = 4; i < rows.length; i++) {
+      const row       = rows[i];
+      const company   = String(row[5] || '').trim();
+      const direction = String(row[6] || '').trim().toLowerCase();
+      const durSecs   = parseFloat(row[7]);
+      const s2lMins   = parseFloat(row[10]);
+
+      if (!company || direction !== 'outbound') continue;
+      const agent = getAgent(company);
+      if (!agent || !stats[agent]) continue;
+
+      if (!isNaN(durSecs) && durSecs > 0) stats[agent].dur.push(durSecs / 60);
+      if (!isNaN(s2lMins) && s2lMins > 0) stats[agent].s2l.push(s2lMins);
+    }
+
+    const avg = arr => arr.length ? arr.reduce((a,b)=>a+b,0)/arr.length : null;
+    return {
+      Rose:   { avgS2L: avg(stats.Rose.s2l),   avgDur: avg(stats.Rose.dur)   },
+      Ayessa: { avgS2L: avg(stats.Ayessa.s2l), avgDur: avg(stats.Ayessa.dur) },
+      Rachel: { avgS2L: avg(stats.Rachel.s2l), avgDur: avg(stats.Rachel.dur) },
+    };
+  } catch(e) { console.warn('S2L stats fetch failed:', e); return null; }
 }
 
 // ════════════════════════════════════════════════
@@ -2517,7 +2562,7 @@ async function fetchApptsData() {
       const agent = String(row[1]||'').trim();
       if(!name || !agent) continue;
       if(name.includes('▶') || name.includes('TOTAL') || name.includes('GRAND')) continue;
-      if(agent !== 'Jules' && agent !== 'Ayessa' && agent !== 'Ayesa' && agent !== 'Rachel') continue;
+      if(agent !== 'Rose' && agent !== 'Ayessa' && agent !== 'Ayesa' && agent !== 'Rachel') continue;
       if(isNonCC(name)) continue;
       if(_churnedLocally(name) || _pausedLocally(name) || _isHardPaused(name)) continue;
 
@@ -2533,18 +2578,18 @@ async function fetchApptsData() {
       });
     }
 
-    const julesClients  = clients.filter(c=>c.agent==='Jules');
+    const roseClients  = clients.filter(c=>c.agent==='Rose');
     const ayessaClients = clients.filter(c=>c.agent==='Ayessa');
     const rachelClients = clients.filter(c=>c.agent==='Rachel');
 
     const jTotals = { last7:0, last14:0, last30:0, allTime:0 };
     const aTotals = { last7:0, last14:0, last30:0, allTime:0 };
     const rTotals = { last7:0, last14:0, last30:0, allTime:0 };
-    julesClients.forEach(c=>{jTotals.last7+=c.last7;jTotals.last14+=c.last14;jTotals.last30+=c.last30;jTotals.allTime+=c.allTime;});
+    roseClients.forEach(c=>{jTotals.last7+=c.last7;jTotals.last14+=c.last14;jTotals.last30+=c.last30;jTotals.allTime+=c.allTime;});
     ayessaClients.forEach(c=>{aTotals.last7+=c.last7;aTotals.last14+=c.last14;aTotals.last30+=c.last30;aTotals.allTime+=c.allTime;});
     rachelClients.forEach(c=>{rTotals.last7+=c.last7;rTotals.last14+=c.last14;rTotals.last30+=c.last30;rTotals.allTime+=c.allTime;});
 
-    return { clients, julesClients, ayessaClients, rachelClients, jTotals, aTotals, rTotals };
+    return { clients, roseClients, ayessaClients, rachelClients, jTotals, aTotals, rTotals };
   } catch(e){ console.warn('Appts fetch failed:',e); return null; }
 }
 
@@ -2552,23 +2597,23 @@ async function fetchApptsData() {
 // RENDER — CALLS PAGE
 // ════════════════════════════════════════════════
 function renderCalls(data) {
-  const totalJules   = data.monthly.jules.reduce((a,b)=>a+b,0);
+  const totalRose   = data.monthly.rose.reduce((a,b)=>a+b,0);
   const totalAyessa  = data.monthly.ayessa.reduce((a,b)=>a+b,0);
   const totalRachel  = (data.monthly.rachel||[]).reduce((a,b)=>a+b,0);
-  const grandTotal   = totalJules + totalAyessa + totalRachel;
-  const inTotalJules  = (data.monthlyIn||{jules:[]}).jules.reduce((a,b)=>a+b,0);
+  const grandTotal   = totalRose + totalAyessa + totalRachel;
+  const inTotalRose  = (data.monthlyIn||{rose:[]}).rose.reduce((a,b)=>a+b,0);
   const inTotalAyessa = (data.monthlyIn||{ayessa:[]}).ayessa.reduce((a,b)=>a+b,0);
   const inTotalRachel = ((data.monthlyIn||{}).rachel||[]).reduce((a,b)=>a+b,0);
-  const inGrandTotal  = inTotalJules + inTotalAyessa + inTotalRachel;
-  const todayJ = data.today.jules.total, todayA = data.today.ayessa.total, todayR = (data.today.rachel||{total:0}).total;
+  const inGrandTotal  = inTotalRose + inTotalAyessa + inTotalRachel;
+  const todayJ = data.today.rose.total, todayA = data.today.ayessa.total, todayR = (data.today.rachel||{total:0}).total;
   const todayMax = Math.max(todayJ, todayA, todayR);
-  const todayLeader = todayMax === 0 ? null : todayJ === todayMax ? 'jules' : todayA === todayMax ? 'ayessa' : 'rachel';
-  const todaySecond = todayLeader === 'jules' ? Math.max(todayA,todayR) : todayLeader === 'ayessa' ? Math.max(todayJ,todayR) : Math.max(todayJ,todayA);
+  const todayLeader = todayMax === 0 ? null : todayJ === todayMax ? 'rose' : todayA === todayMax ? 'ayessa' : 'rachel';
+  const todaySecond = todayLeader === 'rose' ? Math.max(todayA,todayR) : todayLeader === 'ayessa' ? Math.max(todayJ,todayR) : Math.max(todayJ,todayA);
   const leadDiff     = todayMax - todaySecond;
-  const lastWeekJ    = data.weekly.jules[data.weekly.jules.length-1] || 0;
+  const lastWeekJ    = data.weekly.rose[data.weekly.rose.length-1] || 0;
   const lastWeekA    = data.weekly.ayessa[data.weekly.ayessa.length-1] || 0;
   const lastWeekR    = (data.weekly.rachel||[]).slice(-1)[0] || 0;
-  const inLastWeekJ  = (data.weeklyIn||{jules:[]}).jules.slice(-1)[0]||0;
+  const inLastWeekJ  = (data.weeklyIn||{rose:[]}).rose.slice(-1)[0]||0;
   const inLastWeekA  = (data.weeklyIn||{ayessa:[]}).ayessa.slice(-1)[0]||0;
   const inLastWeekR  = ((data.weeklyIn||{}).rachel||[]).slice(-1)[0]||0;
 
@@ -2576,17 +2621,21 @@ function renderCalls(data) {
     <div class="last-updated">last synced · ${new Date().toLocaleString('en-AU',{timeZone:'Australia/Melbourne',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'})}</div>
 
     <div class="today-banner">
-      <div class="agent-card jules">
-        <div class="agent-name">Rose ${todayLeader==='jules'?'<span class="leader-tag jules">leading</span>':''}</div>
-        <div class="agent-count">${fmt(data.today.jules.total)}</div>
-        <div class="agent-sub">outbound today${data.todayIn&&data.todayIn.jules.total?` · <span style="opacity:.6">${fmt(data.todayIn.jules.total)} inbound</span>`:''}</div>
-        ${data.today.jules.clients.length?`<div class="agent-clients">${data.today.jules.clients.join('<br>')}</div>`:'<div class="agent-clients" style="margin-top:1rem;font-style:italic;opacity:0.5;">no calls yet today</div>'}
+      <div class="agent-card rose">
+        <div class="agent-name">Rose ${todayLeader==='rose'?'<span class="leader-tag rose">leading</span>':''}</div>
+        <div class="agent-count">${fmt(data.today.rose.total)}</div>
+        <div class="agent-sub">outbound today${data.todayIn&&data.todayIn.rose.total?` · <span style="opacity:.6">${fmt(data.todayIn.rose.total)} inbound</span>`:''}</div>
+        ${data.today.rose.clients.length?`<div class="agent-clients">${data.today.rose.clients.join('<br>')}</div>`:'<div class="agent-clients" style="margin-top:1rem;font-style:italic;opacity:0.5;">no calls yet today</div>'}
         <div class="agent-appt-stat">
           <div style="display:flex;align-items:baseline;gap:10px;">
-            <div class="agent-appt-count">${(window._todayApptsData||{jules:0}).jules}</div>
+            <div class="agent-appt-count">${(window._todayApptsData||{rose:0}).rose}</div>
             <button onclick="resetApptBaseline()" style="background:none;border:none;font-size:0.6rem;font-family:'DM Mono',monospace;color:var(--muted);cursor:pointer;padding:0;text-decoration:underline;opacity:0.6;">reset</button>
           </div>
           <div class="agent-appt-label">appts booked today</div>
+        </div>
+        <div class="agent-s2l-stat">
+          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rose?.avgS2L!=null?Math.round((window._s2lStats.Rose.avgS2L))+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
+          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rose?.avgDur!=null?Math.round((window._s2lStats.Rose.avgDur))+'m':'—'}</div><div class="agent-s2l-label">avg call duration</div></div>
         </div>
       </div>
       <div class="agent-card ayessa">
@@ -2598,6 +2647,10 @@ function renderCalls(data) {
           <div class="agent-appt-count">${(window._todayApptsData||{ayessa:0}).ayessa}</div>
           <div class="agent-appt-label">appts booked today</div>
         </div>
+        <div class="agent-s2l-stat">
+          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Ayessa?.avgS2L!=null?Math.round((window._s2lStats.Ayessa.avgS2L))+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
+          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Ayessa?.avgDur!=null?Math.round((window._s2lStats.Ayessa.avgDur))+'m':'—'}</div><div class="agent-s2l-label">avg call duration</div></div>
+        </div>
       </div>
       <div class="agent-card rachel">
         <div class="agent-name">Rachel ${todayLeader==='rachel'?'<span class="leader-tag rachel">leading</span>':''}</div>
@@ -2607,6 +2660,10 @@ function renderCalls(data) {
         <div class="agent-appt-stat">
           <div class="agent-appt-count">${(window._todayApptsData||{rachel:0}).rachel||0}</div>
           <div class="agent-appt-label">appts booked today</div>
+        </div>
+        <div class="agent-s2l-stat">
+          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rachel?.avgS2L!=null?Math.round((window._s2lStats.Rachel.avgS2L))+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
+          <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rachel?.avgDur!=null?Math.round((window._s2lStats.Rachel.avgDur))+'m':'—'}</div><div class="agent-s2l-label">avg call duration</div></div>
         </div>
       </div>
     </div>
@@ -2624,7 +2681,7 @@ function renderCalls(data) {
     <div class="metrics-strip">
       <div class="metric"><div class="metric-label">Total Outbound (All Time)</div><div class="metric-value">${fmt(grandTotal)}</div><div class="metric-sub">across all agents</div></div>
       <div class="metric"><div class="metric-label">Outbound This Week</div><div class="metric-value">${fmt(lastWeekJ+lastWeekA+lastWeekR)}</div><div class="metric-sub">Rose ${fmt(lastWeekJ)} · Ayessa ${fmt(lastWeekA)}${lastWeekR?` · Rachel ${fmt(lastWeekR)}`:''}</div></div>
-      <div class="metric"><div class="metric-label">Rose Outbound</div><div class="metric-value" style="color:var(--jules)">${fmt(totalJules)}</div><div class="metric-sub">${grandTotal?Math.round(totalJules/grandTotal*100):0}% of outbound</div></div>
+      <div class="metric"><div class="metric-label">Rose Outbound</div><div class="metric-value" style="color:var(--rose)">${fmt(totalRose)}</div><div class="metric-sub">${grandTotal?Math.round(totalRose/grandTotal*100):0}% of outbound</div></div>
       <div class="metric"><div class="metric-label">Ayessa Outbound</div><div class="metric-value" style="color:var(--ayessa)">${fmt(totalAyessa)}</div><div class="metric-sub">${grandTotal?Math.round(totalAyessa/grandTotal*100):0}% of outbound</div></div>
       ${totalRachel > 0 ? `<div class="metric"><div class="metric-label">Rachel Outbound</div><div class="metric-value" style="color:var(--rachel)">${fmt(totalRachel)}</div><div class="metric-sub">${grandTotal?Math.round(totalRachel/grandTotal*100):0}% of outbound</div></div>` : ''}
     </div>
@@ -2633,7 +2690,7 @@ function renderCalls(data) {
     <div class="metrics-strip">
       <div class="metric"><div class="metric-label">Total Inbound (All Time)</div><div class="metric-value">${fmt(inGrandTotal)}</div><div class="metric-sub">across all agents</div></div>
       <div class="metric"><div class="metric-label">Inbound This Week</div><div class="metric-value">${fmt(inLastWeekJ+inLastWeekA+inLastWeekR)}</div><div class="metric-sub">Rose ${fmt(inLastWeekJ)} · Ayessa ${fmt(inLastWeekA)}${inLastWeekR?` · Rachel ${fmt(inLastWeekR)}`:''}</div></div>
-      <div class="metric"><div class="metric-label">Rose Inbound</div><div class="metric-value" style="color:var(--jules)">${fmt(inTotalJules)}</div><div class="metric-sub">${inGrandTotal?Math.round(inTotalJules/inGrandTotal*100):0}% of inbound</div></div>
+      <div class="metric"><div class="metric-label">Rose Inbound</div><div class="metric-value" style="color:var(--rose)">${fmt(inTotalRose)}</div><div class="metric-sub">${inGrandTotal?Math.round(inTotalRose/inGrandTotal*100):0}% of inbound</div></div>
       <div class="metric"><div class="metric-label">Ayessa Inbound</div><div class="metric-value" style="color:var(--ayessa)">${fmt(inTotalAyessa)}</div><div class="metric-sub">${inGrandTotal?Math.round(inTotalAyessa/inGrandTotal*100):0}% of inbound</div></div>
       ${inTotalRachel > 0 ? `<div class="metric"><div class="metric-label">Rachel Inbound</div><div class="metric-value" style="color:var(--rachel)">${fmt(inTotalRachel)}</div><div class="metric-sub">${inGrandTotal?Math.round(inTotalRachel/inGrandTotal*100):0}% of inbound</div></div>` : ''}
     </div>
@@ -2648,7 +2705,7 @@ function renderCalls(data) {
         </div>
       </div>
       <div class="chart-legend">
-        <div class="legend-item"><div class="legend-dot" style="background:var(--jules)"></div>Rose</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--rose)"></div>Rose</div>
         <div class="legend-item"><div class="legend-dot" style="background:var(--ayessa)"></div>Ayessa</div>
         <div class="legend-item"><div class="legend-dot" style="background:var(--rachel)"></div>Rachel</div>
       </div>
@@ -2662,10 +2719,10 @@ function renderCalls(data) {
       <div style="overflow-x:auto;">
         <table><thead><tr><th>week starting</th>${data.weekly.weeks.map(w=>`<th>${w.slice(0,5)}</th>`).join('')}</tr></thead>
         <tbody>
-          <tr><td style="color:var(--jules)">Rose</td>${data.weekly.jules.map(v=>`<td class="val-jules">${fmt(v)}</td>`).join('')}</tr>
+          <tr><td style="color:var(--rose)">Rose</td>${data.weekly.rose.map(v=>`<td class="val-rose">${fmt(v)}</td>`).join('')}</tr>
           <tr><td style="color:var(--ayessa)">Ayessa</td>${data.weekly.ayessa.map(v=>`<td class="val-ayessa">${fmt(v)}</td>`).join('')}</tr>
           ${(data.weekly.rachel||[]).some(v=>v>0)?`<tr><td style="color:var(--rachel)">Rachel</td>${(data.weekly.rachel||[]).map(v=>`<td style="color:var(--rachel)">${fmt(v)}</td>`).join('')}</tr>`:''}
-          <tr class="row-total"><td>Total</td>${data.weekly.jules.map((j,i)=>`<td class="val-total">${fmt(j+data.weekly.ayessa[i]+((data.weekly.rachel||[])[i]||0))}</td>`).join('')}</tr>
+          <tr class="row-total"><td>Total</td>${data.weekly.rose.map((j,i)=>`<td class="val-total">${fmt(j+data.weekly.ayessa[i]+((data.weekly.rachel||[])[i]||0))}</td>`).join('')}</tr>
         </tbody></table>
       </div>
     </div>
@@ -2674,15 +2731,15 @@ function renderCalls(data) {
       <div class="table-header"><div class="section-title">monthly summary</div></div>
       <table><thead><tr><th>month</th>${data.monthly.months.map(m=>`<th>${m}</th>`).join('')}</tr></thead>
       <tbody>
-        <tr><td style="color:var(--jules)">Rose</td>${data.monthly.jules.map(v=>`<td class="val-jules">${fmt(v)}</td>`).join('')}</tr>
+        <tr><td style="color:var(--rose)">Rose</td>${data.monthly.rose.map(v=>`<td class="val-rose">${fmt(v)}</td>`).join('')}</tr>
         <tr><td style="color:var(--ayessa)">Ayessa</td>${data.monthly.ayessa.map(v=>`<td class="val-ayessa">${fmt(v)}</td>`).join('')}</tr>
         ${(data.monthly.rachel||[]).some(v=>v>0)?`<tr><td style="color:var(--rachel)">Rachel</td>${(data.monthly.rachel||[]).map(v=>`<td style="color:var(--rachel)">${fmt(v)}</td>`).join('')}</tr>`:''}
-        <tr class="row-total"><td>Total</td>${data.monthly.months.map((_,i)=>`<td class="val-total">${fmt(data.monthly.jules[i]+data.monthly.ayessa[i]+((data.monthly.rachel||[])[i]||0))}</td>`).join('')}</tr>
+        <tr class="row-total"><td>Total</td>${data.monthly.months.map((_,i)=>`<td class="val-total">${fmt(data.monthly.rose[i]+data.monthly.ayessa[i]+((data.monthly.rachel||[])[i]||0))}</td>`).join('')}</tr>
       </tbody></table>
     </div>
 
     <div class="client-grid">
-      ${renderClientCalls('jules', data.julesClients)}
+      ${renderClientCalls('rose', data.roseClients)}
       ${renderClientCalls('ayessa', data.ayessaClients)}
       ${Object.keys(data.rachelClients||{}).length > 0 ? renderClientCalls('rachel', data.rachelClients) : ''}
     </div>
@@ -2692,8 +2749,8 @@ function renderCalls(data) {
 }
 
 function renderClientCalls(agent, clients) {
-  const color = agent==='jules'?'var(--jules)':agent==='rachel'?'var(--rachel)':'var(--ayessa)';
-  const label = agent==='jules'?'Rose · call volume by client':agent==='rachel'?'Rachel · call volume by client':'Ayessa · call volume by client';
+  const color = agent==='rose'?'var(--rose)':agent==='rachel'?'var(--rachel)':'var(--ayessa)';
+  const label = agent==='rose'?'Rose · call volume by client':agent==='rachel'?'Rachel · call volume by client':'Ayessa · call volume by client';
   const rows = Object.entries(clients).map(([name,vals])=>{
     const total = Object.values(vals).reduce((a,b)=>a+b,0);
     return {name,total};
@@ -2715,12 +2772,12 @@ function drawChart(data) {
   if(charts.main){charts.main.destroy();}
   const ctx=document.getElementById('mainChart');
   if(!ctx) return;
-  let labels, julesData, ayessaData, rachelData;
-  if(currentView==='daily'){labels=data.daily.dates.map(d=>d.slice(5));julesData=data.daily.jules;ayessaData=data.daily.ayessa;rachelData=data.daily.rachel||[];}
-  else if(currentView==='weekly'){labels=data.weekly.weeks.map(w=>w.slice(0,5));julesData=data.weekly.jules;ayessaData=data.weekly.ayessa;rachelData=data.weekly.rachel||[];}
-  else{labels=data.monthly.months;julesData=data.monthly.jules;ayessaData=data.monthly.ayessa;rachelData=data.monthly.rachel||[];}
+  let labels, roseData, ayessaData, rachelData;
+  if(currentView==='daily'){labels=data.daily.dates.map(d=>d.slice(5));roseData=data.daily.rose;ayessaData=data.daily.ayessa;rachelData=data.daily.rachel||[];}
+  else if(currentView==='weekly'){labels=data.weekly.weeks.map(w=>w.slice(0,5));roseData=data.weekly.rose;ayessaData=data.weekly.ayessa;rachelData=data.weekly.rachel||[];}
+  else{labels=data.monthly.months;roseData=data.monthly.rose;ayessaData=data.monthly.ayessa;rachelData=data.monthly.rachel||[];}
   const datasets=[
-    {label:'Rose',data:julesData,borderColor:'#b5870d',backgroundColor:'rgba(181,135,13,0.12)',borderWidth:2,pointRadius:currentView==='daily'?0:4,pointHoverRadius:6,fill:true,tension:0.4},
+    {label:'Rose',data:roseData,borderColor:'#b5870d',backgroundColor:'rgba(181,135,13,0.12)',borderWidth:2,pointRadius:currentView==='daily'?0:4,pointHoverRadius:6,fill:true,tension:0.4},
     {label:'Ayessa',data:ayessaData,borderColor:'#9a7014',backgroundColor:'rgba(154,112,20,0.12)',borderWidth:2,pointRadius:currentView==='daily'?0:4,pointHoverRadius:6,fill:true,tension:0.4}
   ];
   if(rachelData.some(v=>v>0)) datasets.push({label:'Rachel',data:rachelData,borderColor:'#1a9e82',backgroundColor:'rgba(26,158,130,0.10)',borderWidth:2,pointRadius:currentView==='daily'?0:4,pointHoverRadius:6,fill:true,tension:0.4});
@@ -2798,7 +2855,7 @@ function renderAppts(data) {
       <table class="kpi-table">
         <thead><tr><th>Client</th><th>Last 7 Days</th><th>Last 14 Days</th><th>Last 30 Days</th><th>All Time</th></tr></thead>
         <tbody>
-          ${clientRows(data.julesClients)}
+          ${clientRows(data.roseClients)}
           <tr class="total-row">
             <td>Rose Total</td>
             <td>${fmt(data.jTotals.last7)}</td>
@@ -2888,7 +2945,7 @@ function renderOverview(callsData, apptsData) {
   function buildRows(clientNames, agent) {
     return clientNames.map(name => {
       const calls = clientCallsInPeriod(name, overviewPeriod);
-      const apptClients = agent==='Jules' ? apptsData.julesClients : apptsData.ayessaClients;
+      const apptClients = agent==='Rose' ? apptsData.roseClients : apptsData.ayessaClients;
       const apptMatch = apptClients.find(c => c.name.toLowerCase().replace(/\s+/g,'') === name.toLowerCase().replace(/\s+/g,''))
                      || apptClients.find(c => name.toLowerCase().includes(c.name.toLowerCase().slice(0,6)));
       const appts = apptMatch?.last30 ?? null;
@@ -2896,7 +2953,7 @@ function renderOverview(callsData, apptsData) {
       const callRatio = ratioNum !== null ? ratioNum.toFixed(1) : null;
       const cfg = getConfig(apptMatch?.name || name);
       const cls = (typeof appts === 'number') ? kpiClass(appts, cfg.daysLive) : 'neutral';
-      const agentColor = agent==='Jules' ? 'var(--jules)' : 'var(--ayessa)';
+      const agentColor = agent==='Rose' ? 'var(--rose)' : 'var(--ayessa)';
 
       const ads = getAds(name);
       const spent  = ads ? fmtCurrency(ads.spent) : '—';
@@ -2961,9 +3018,9 @@ function renderOverview(callsData, apptsData) {
     </div>
 
     <div class="section-divider" style="padding:0.5rem 0;margin:0.75rem 0;border-bottom:1px solid var(--border);">
-      <span style="color:var(--jules)">● Rose</span>
+      <span style="color:var(--rose)">● Rose</span>
     </div>
-    <div class="overview-grid">${buildRows(JULES_ACCOUNTS, 'Jules')}</div>
+    <div class="overview-grid">${buildRows(ROSE_ACCOUNTS, 'Rose')}</div>
 
     <div class="section-divider" style="padding:0.5rem 0;margin:0.75rem 0;border-bottom:1px solid var(--border);">
       <span style="color:var(--ayessa)">● Ayessa</span>
@@ -3593,7 +3650,7 @@ function _renderClientsGrid(rows, filter='') {
       <div class="clients-search">
         <input type="text" id="clients-search-input" placeholder="Search clients..." oninput="_renderClientsGrid(window._clientsPageData, this.value)" value="${filter}" />
         <button class="clients-filter active-filter" onclick="window._clientsPageData&&_renderClientsGrid(window._clientsPageData,'')">All</button>
-        <button class="clients-filter" onclick="window._clientsPageData&&_renderClientsGrid(window._clientsPageData,'Jules')" style="${filter==='Jules'?'color:var(--jules);border-color:var(--jules)':''}">Rose</button>
+        <button class="clients-filter" onclick="window._clientsPageData&&_renderClientsGrid(window._clientsPageData,'Rose')" style="${filter==='Rose'?'color:var(--rose);border-color:var(--rose)':''}">Rose</button>
         <button class="clients-filter" onclick="window._clientsPageData&&_renderClientsGrid(window._clientsPageData,'Ayessa')" style="${filter==='Ayessa'?'color:var(--ayessa);border-color:var(--ayessa)':''}">Ayessa</button>
         <button class="clients-filter" onclick="window._clientsPageData&&_renderClientsGrid(window._clientsPageData,'Rachel')" style="${filter==='Rachel'?'color:var(--rachel);border-color:var(--rachel)':''}">Rachel</button>
         <button class="clients-filter" style="color:var(--muted)" onclick="window._clientsPageData=null;renderClientsPage()">↺ Refresh</button>
@@ -3602,9 +3659,9 @@ function _renderClientsGrid(rows, filter='') {
     ${(()=>{
       function makeClientCard(c,idx){
         const _localOvAgent = _getLocalAgentOverrides()[c.name];
-        const _displayAgent = _localOvAgent || c.agent || 'Jules';
-        const _displayAgentLabel = _displayAgent === 'Jules' ? 'Rose' : _displayAgent;
-        const agentClass = _displayAgent.toLowerCase()==='jules'?'jules':_displayAgent.toLowerCase()==='rachel'?'rachel':'ayessa';
+        const _displayAgent = _localOvAgent || c.agent || 'Rose';
+        const _displayAgentLabel = _displayAgent === 'Rose' ? 'Rose' : _displayAgent;
+        const agentClass = _displayAgent.toLowerCase()==='rose'?'rose':_displayAgent.toLowerCase()==='rachel'?'rachel':'ayessa';
         const driveLink = c.website ? `<span class="client-badge" onclick="event.stopPropagation();window.open('${c.website.startsWith('http')?c.website:'https://'+c.website}','_blank')" style="background:rgba(52,211,153,0.08);color:var(--green);border:1px solid rgba(52,211,153,0.2);cursor:pointer">📁 Drive</span>` : '';
         const statsLink = `<span class="client-badge" onclick="event.stopPropagation();window.open('https://drive.google.com/drive/folders/1hKiXSFlLhYcS2p5OPjSsVq-55y-fPs_q?usp=drive_link','_blank')" style="background:rgba(96,165,250,0.08);color:var(--blue);border:1px solid rgba(96,165,250,0.2);cursor:pointer">📊 Stats</span>`;
         const docLink = c.overviewDocUrl ? `<span class="client-badge" onclick="event.stopPropagation();window.open('${c.overviewDocUrl}','_blank')" style="background:rgba(66,133,244,0.08);color:#4285f4;border:1px solid rgba(66,133,244,0.25);cursor:pointer">📄 Brief</span>` : '';
@@ -3699,10 +3756,10 @@ function _renderClientsGrid(rows, filter='') {
 
           </div>
         </div>`;}
-      const jCl  = filtered.filter(c=>(c.agent||'').toLowerCase()==='jules');
+      const jCl  = filtered.filter(c=>(c.agent||'').toLowerCase()==='rose');
       const aCl  = filtered.filter(c=>(c.agent||'').toLowerCase()==='ayessa');
       const rCl  = filtered.filter(c=>(c.agent||'').toLowerCase()==='rachel');
-      const adCl = filtered.filter(c=>{const ag=(c.agent||'').toLowerCase();return ag!=='jules'&&ag!=='ayessa'&&ag!=='rachel';});
+      const adCl = filtered.filter(c=>{const ag=(c.agent||'').toLowerCase();return ag!=='rose'&&ag!=='ayessa'&&ag!=='rachel';});
       function makeAgentCol(title,colorVar,cards){
         return `<div>
           <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.75rem;padding-bottom:0.6rem;border-bottom:2px solid ${colorVar}">
@@ -3715,7 +3772,7 @@ function _renderClientsGrid(rows, filter='') {
         </div>`;
       }
       return `<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1.25rem;align-items:start">
-        ${makeAgentCol('Rose','var(--jules)',jCl)}
+        ${makeAgentCol('Rose','var(--rose)',jCl)}
         ${makeAgentCol('Ayessa','var(--ayessa)',aCl)}
         ${makeAgentCol('Rachel','var(--rachel)',rCl)}
         ${makeAgentCol('Ads Only','var(--muted)',adCl)}
@@ -4611,8 +4668,8 @@ window._showAgentMenu = function(evt, clientName, currentAgent) {
   menu.className = 'agent-reassign-menu';
   menu.style.cssText = 'position:fixed;z-index:9999;background:var(--surface);border:1px solid var(--border2);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.18);padding:6px;min-width:140px';
   menu.innerHTML = ['Rose','Ayessa','Rachel'].map(a => {
-    const stored = a === 'Rose' ? 'Jules' : a;
-    const active = currentAgent === stored || (currentAgent === 'Jules' && a === 'Rose');
+    const stored = a === 'Rose' ? 'Rose' : a;
+    const active = currentAgent === stored || (currentAgent === 'Rose' && a === 'Rose');
     return `<button onclick="window._doReassign('${clientName.replace(/'/g,"\\'")}','${stored}')" style="display:block;width:100%;text-align:left;padding:7px 12px;border:none;border-radius:7px;background:${active?'var(--accent)':'transparent'};color:${active?'#fff':'var(--text)'};font-size:0.82rem;font-weight:${active?'700':'400'};cursor:pointer;font-family:inherit">${a}${active?' ✓':''}</button>`;
   }).join('');
   document.body.appendChild(menu);
@@ -4625,10 +4682,10 @@ window._showAgentMenu = function(evt, clientName, currentAgent) {
 window._doReassign = function(clientName, agent) {
   _setLocalAgentOverride(clientName, agent);
   const lc = clientName.toLowerCase();
-  JULES_ACCOUNTS   = JULES_ACCOUNTS.filter(a => a.toLowerCase() !== lc);
+  ROSE_ACCOUNTS   = ROSE_ACCOUNTS.filter(a => a.toLowerCase() !== lc);
   AYESSA_ACCOUNTS  = AYESSA_ACCOUNTS.filter(a => a.toLowerCase() !== lc);
   RACHEL_ACCOUNTS  = RACHEL_ACCOUNTS.filter(a => a.toLowerCase() !== lc);
-  if (agent === 'Jules')   JULES_ACCOUNTS.push(clientName);
+  if (agent === 'Rose')   ROSE_ACCOUNTS.push(clientName);
   if (agent === 'Ayessa')  AYESSA_ACCOUNTS.push(clientName);
   if (agent === 'Rachel')  RACHEL_ACCOUNTS.push(clientName);
   if (window._clientsPageData) _renderClientsGrid(window._clientsPageData, document.getElementById('clients-search-input')?.value || '');
@@ -4646,8 +4703,8 @@ function openClientModal(client) {
   window._modalClient = client;
 
   document.getElementById('modalClientName').textContent = client.name;
-  const agentClass = (client.agent||'').toLowerCase()==='jules'?'jules':(client.agent||'').toLowerCase()==='rachel'?'rachel':'ayessa';
-  const agentDisplayLabel = (client.agent||'') === 'Jules' ? 'Rose' : (client.agent||'—');
+  const agentClass = (client.agent||'').toLowerCase()==='rose'?'rose':(client.agent||'').toLowerCase()==='rachel'?'rachel':'ayessa';
+  const agentDisplayLabel = (client.agent||'') === 'Rose' ? 'Rose' : (client.agent||'—');
   document.getElementById('modalClientMeta').innerHTML = `
     <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:5px;">
       <span class="client-badge ${agentClass}">${agentDisplayLabel}</span>
@@ -5140,24 +5197,26 @@ async function loadAll(silent=false) {
 
   // Run ALL fetches in parallel (fetchClientsData was previously awaited sequentially,
   // blocking everything if the proxy cold-started)
-  const [, callsData, apptsData, configData, adsData, kbData] = await Promise.all([
+  const [, callsData, apptsData, configData, adsData, kbData, s2lStats] = await Promise.all([
     withTimeout(fetchClientsData()).catch(() => null),
     withTimeout(fetchCallsData(), 200000).catch(() => null),
     withTimeout(fetchApptsData()).catch(() => null),
     withTimeout(fetchClientConfig()).catch(() => null),
     withTimeout(fetchAdsData()).catch(() => null),
     withTimeout(fetchClientKB()).catch(() => null),
+    withTimeout(fetchS2LStats()).catch(() => null),
   ]);
 
   // Only update cached data if the new fetch has actual rows (prevents a failed
   // or empty refresh from wiping out a previously-good result with all zeros)
-  if(callsData && (callsData.weekly?.jules?.length > 0 || callsData.monthly?.jules?.some(v=>v>0)))
+  if(callsData && (callsData.weekly?.rose?.length > 0 || callsData.monthly?.rose?.some(v=>v>0)))
     window._callsData = callsData;
   else if(callsData && !window._callsData)
     window._callsData = callsData;  // first load — take whatever we have
   if(apptsData)  window._apptsData = apptsData;
   if(configData && Object.keys(configData).length > 0) window._configData = configData;
   if(adsData && Object.keys(adsData).length > 0) window._adsData = adsData;
+  if(s2lStats) window._s2lStats = s2lStats;
   window._waData    = [];
   window._waByClient = {};
   window._clientKB  = kbData  || {};
@@ -5268,7 +5327,7 @@ function buildContext() {
   const today = new Date().toLocaleDateString('en-AU',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
   let ctx = `You are the Quality Jobs Client Intelligence AI. Today is ${today}. Quality Jobs is a lead generation and appointment booking agency with two calling agents: Rose and Ayessa. Help the business owner understand client performance, spot risks, and communicate effectively.\n\nBe direct, specific, and data-driven. Always reference actual numbers. When drafting messages, be professional but warm.\n\n=== LIVE CLIENT DATA ===\n`;
 
-  const all = [...JULES_ACCOUNTS.map(n=>({name:n,agent:'Jules'})), ...AYESSA_ACCOUNTS.map(n=>({name:n,agent:'Ayessa'})), ...RACHEL_ACCOUNTS.map(n=>({name:n,agent:'Rachel'}))];
+  const all = [...ROSE_ACCOUNTS.map(n=>({name:n,agent:'Rose'})), ...AYESSA_ACCOUNTS.map(n=>({name:n,agent:'Ayessa'})), ...RACHEL_ACCOUNTS.map(n=>({name:n,agent:'Rachel'}))];
 
   for(const {name, agent} of all) {
     ctx += `\n[${name}] Agent: ${agent}\n`;
@@ -5277,7 +5336,7 @@ function buildContext() {
     const c30=clientCallsInPeriodGlobal(name,30), c60=clientCallsInPeriodGlobal(name,60), c90=clientCallsInPeriodGlobal(name,90);
     ctx += `  Calls — 30d: ${c30} | 60d: ${c60} | 90d: ${c90}\n`;
     if(window._apptsData) {
-      const list = agent==='Jules' ? window._apptsData.julesClients : window._apptsData.ayessaClients;
+      const list = agent==='Rose' ? window._apptsData.roseClients : window._apptsData.ayessaClients;
       const a = list.find(c=>c.name.toLowerCase().replace(/\s+/g,'')===name.toLowerCase().replace(/\s+/g,''));
       if(a) {
         ctx += `  Appointments — 7d: ${a.last7} | 14d: ${a.last14} | 30d: ${a.last30} | All time: ${a.allTime}\n`;
@@ -5622,12 +5681,12 @@ async function generateTasks() {
     : 'No WhatsApp messages available yet.';
 
   const perfLines = [];
-  const allClients = [...JULES_ACCOUNTS.map(n=>({n,a:'Jules'})), ...AYESSA_ACCOUNTS.map(n=>({n,a:'Ayessa'})), ...RACHEL_ACCOUNTS.map(n=>({n,a:'Rachel'}))];
+  const allClients = [...ROSE_ACCOUNTS.map(n=>({n,a:'Rose'})), ...AYESSA_ACCOUNTS.map(n=>({n,a:'Ayessa'})), ...RACHEL_ACCOUNTS.map(n=>({n,a:'Rachel'}))];
   for(const {n,a} of allClients) {
     const cfg = getConfig(n);
     const appts = (() => {
       if(!window._apptsData) return null;
-      const list = a==='Jules' ? window._apptsData.julesClients : window._apptsData.ayessaClients;
+      const list = a==='Rose' ? window._apptsData.roseClients : window._apptsData.ayessaClients;
       return list.find(c=>c.name.toLowerCase().replace(/\s+/g,'')=== n.toLowerCase().replace(/\s+/g,''));
     })();
     const kpi = appts ? kpiClass(appts.last30, cfg.daysLive) : 'unknown';
@@ -6294,7 +6353,7 @@ function renderPMOnboardingPage() {
 
   const clients = window._clientsPageData
     ? window._clientsPageData.slice(1).map(r => String(r[0]||'').trim()).filter(Boolean)
-    : [...(JULES_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
+    : [...(ROSE_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
 
   // Gather projects from pm-media (source of truth for client list + clientInfo)
   const raw = JSON.parse(localStorage.getItem('qj_pm_projects_pm-media') || '[]')
@@ -6732,7 +6791,7 @@ function renderPMOffboardingPage() {
   const projects = _offGetProjects();
   const clients  = window._clientsPageData
     ? window._clientsPageData.slice(1).map(r => String(r[0]||'').trim()).filter(Boolean)
-    : [...(JULES_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
+    : [...(ROSE_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
 
   const videoBadge = `<span style="font-size:0.58rem;background:rgba(248,113,113,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.25);border-radius:4px;padding:1px 5px;margin-left:6px;font-family:'DM Mono',monospace;letter-spacing:0.03em;vertical-align:middle">▶ VIDEO</span>`;
 
@@ -8093,7 +8152,7 @@ function renderPMAJPage() {
 
   const clients = window._clientsPageData
     ? window._clientsPageData.slice(1).map(r => String(r[0]||'').trim()).filter(Boolean)
-    : [...(JULES_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
+    : [...(ROSE_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
 
   const QUICK_TYPES = [
     { label: '🎨 Creative Refresh',       value: 'Creative Refresh'       },
@@ -8236,7 +8295,7 @@ function renderPMCloserPage() {
   const projects = _pmGetProjects('pm-closer');
   const clients  = window._clientsPageData
     ? window._clientsPageData.slice(1).map(r => String(r[0]||'').trim()).filter(Boolean)
-    : [...(JULES_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
+    : [...(ROSE_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
   const activeTab = localStorage.getItem('qj_closer_subtab') || 'bookings';
 
   const TABS = [
@@ -8755,7 +8814,7 @@ function renderPMSystemsPage() {
     const projects = _pmGetProjects('pm-systems');
     const clients  = window._clientsPageData
       ? window._clientsPageData.slice(1).map(r => String(r[0]||'').trim()).filter(Boolean)
-      : [...(JULES_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
+      : [...(ROSE_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
     const projectsHTML = projects.length === 0
       ? `<div class="pm-empty">No active checklists yet.<br>Select a client and trigger above to generate one.</div>`
       : `<div class="pm-projects">${projects.map(p => {
@@ -8896,7 +8955,7 @@ function renderPMPage(pageId) {
   const projects = _pmGetProjects(role);
   const clients  = window._clientsPageData
     ? window._clientsPageData.slice(1).map(r => String(r[0]||'').trim()).filter(Boolean)
-    : [...(JULES_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
+    : [...(ROSE_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
 
   const sopLink = cfg.sopModule
     ? `<button onclick="switchMain('sops');setTimeout(()=>switchSub('sops-${cfg.sopModule}'),50)" style="background:none;border:1px solid var(--border2);border-radius:8px;padding:4px 12px;font-size:0.65rem;font-family:'DM Mono',monospace;color:var(--accent);cursor:pointer;margin-left:8px;">📚 View SOP</button>`
@@ -9218,7 +9277,7 @@ function parseCallbackMsg(msg) {
   const name = nameMatch ? nameMatch[1] : nameLine;
   const urlMatch = text.match(/https:\/\/app\.gohighlevel\.com\/\S+/);
   const url = urlMatch ? urlMatch[0] : null;
-  const agent = getAgent(company); // 'Jules', 'Ayessa', or null
+  const agent = getAgent(company); // 'Rose', 'Ayessa', or null
   return { ts: msg.ts, company, name, url, agent };
 }
 
@@ -9238,8 +9297,8 @@ function renderAgentColumn(agent, items) {
   const done       = cbDoneSet(agent);
   const agentItems = items.filter(i => i.agent === agent);
   const pending    = agentItems.filter(i => !done.has(i.ts)).length;
-  const color      = agent === 'Jules' ? 'var(--jules)' : agent === 'Rachel' ? 'var(--rachel)' : 'var(--ayessa)';
-  const displayName = agent === 'Jules' ? 'Rose' : agent;
+  const color      = agent === 'Rose' ? 'var(--rose)' : agent === 'Rachel' ? 'var(--rachel)' : 'var(--ayessa)';
+  const displayName = agent === 'Rose' ? 'Rose' : agent;
 
   const cards = agentItems.length === 0
     ? `<div class="cb-empty">No callbacks assigned to ${displayName}.</div>`
@@ -9275,7 +9334,7 @@ function renderCallbacksList(items) {
   if (!el) return;
   el.innerHTML = `
     <div style="display:flex;gap:2rem;align-items:flex-start;">
-      ${renderAgentColumn('Jules', items)}
+      ${renderAgentColumn('Rose', items)}
       <div style="width:1px;background:var(--border2);align-self:stretch;"></div>
       ${renderAgentColumn('Ayessa', items)}
       <div style="width:1px;background:var(--border2);align-self:stretch;"></div>
@@ -10961,9 +11020,9 @@ async function renderCEOOverview() {
         ${valueBadge(c)}
         ${(() => {
           const _ov = _getLocalAgentOverrides()[c.name];
-          const _ag = _ov || c.agent || 'Jules';
-          const _lbl = _ag === 'Jules' ? 'Rose' : _ag;
-          const _cls = _ag === 'Jules' ? 'jules' : _ag === 'Rachel' ? 'rachel' : 'ayessa';
+          const _ag = _ov || c.agent || 'Rose';
+          const _lbl = _ag === 'Rose' ? 'Rose' : _ag;
+          const _cls = _ag === 'Rose' ? 'rose' : _ag === 'Rachel' ? 'rachel' : 'ayessa';
           return `<span class="client-badge ${_cls}" onclick="event.stopPropagation();window._showAgentMenu(event,'${c.name.replace(/'/g,"\\'")}','${_ag}')" title="Click to reassign agent" style="cursor:pointer;font-size:0.6rem">${_lbl} ▾</span>`;
         })()}
         ${c.hasCC && !isNonCC(c.name)
@@ -10994,10 +11053,10 @@ async function renderCEOOverview() {
       })()}
     </div>`;
 
-  const julesCC    = visibleClients.filter(c => (c.agent||'').toLowerCase()==='jules'   && !isNonCC(c.name));
+  const roseCC    = visibleClients.filter(c => (c.agent||'').toLowerCase()==='rose'   && !isNonCC(c.name));
   const ayessaCC   = visibleClients.filter(c => (c.agent||'').toLowerCase()==='ayessa'  && !isNonCC(c.name));
   const rachelCC   = visibleClients.filter(c => (c.agent||'').toLowerCase()==='rachel'  && !isNonCC(c.name));
-  const julesAds   = visibleClients.filter(c => (c.agent||'').toLowerCase()==='jules'   && isNonCC(c.name));
+  const roseAds   = visibleClients.filter(c => (c.agent||'').toLowerCase()==='rose'   && isNonCC(c.name));
   const ayessaAds  = visibleClients.filter(c => (c.agent||'').toLowerCase()==='ayessa'  && isNonCC(c.name));
   const rachelAds  = visibleClients.filter(c => (c.agent||'').toLowerCase()==='rachel'  && isNonCC(c.name));
   const nonCCClients2 = visibleClients.filter(c => isNonCC(c.name));
@@ -11044,7 +11103,7 @@ async function renderCEOOverview() {
         </div>
         <div class="ceo-stat-card">
           <div class="ceo-stat-label">Rose / Ayessa / Rachel</div>
-          <div class="ceo-stat-val" style="font-size:1.1rem">${julesCC.length} / ${ayessaCC.length} / ${rachelCC.length}</div>
+          <div class="ceo-stat-val" style="font-size:1.1rem">${roseCC.length} / ${ayessaCC.length} / ${rachelCC.length}</div>
           <div class="ceo-stat-sub">client split</div>
         </div>
         <div class="ceo-stat-card green-card">
@@ -11062,12 +11121,12 @@ async function renderCEOOverview() {
 
           <!-- Rose column -->
           <div>
-            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.75rem;padding-bottom:0.6rem;border-bottom:2px solid var(--jules)">
-              <span style="font-size:0.65rem;font-family:'DM Mono',monospace;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--jules)">Rose</span>
-              <span style="font-size:0.6rem;font-family:'DM Mono',monospace;color:var(--muted)">${julesCC.length} clients</span>
+            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.75rem;padding-bottom:0.6rem;border-bottom:2px solid var(--rose)">
+              <span style="font-size:0.65rem;font-family:'DM Mono',monospace;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--rose)">Rose</span>
+              <span style="font-size:0.6rem;font-family:'DM Mono',monospace;color:var(--muted)">${roseCC.length} clients</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:0.5rem">
-              ${julesCC.map(makeCard).join('') || '<div style="color:var(--muted);font-size:0.75rem;font-family:\'DM Mono\',monospace;padding:0.5rem 0">None</div>'}
+              ${roseCC.map(makeCard).join('') || '<div style="color:var(--muted);font-size:0.75rem;font-family:\'DM Mono\',monospace;padding:0.5rem 0">None</div>'}
             </div>
           </div>
 
@@ -11272,7 +11331,7 @@ function _ceoPauseClient(name) {
   if (reason === null) return; // cancelled
   _pauseClient(name, reason.trim());
   // Remove from live call/appt accounts immediately
-  JULES_ACCOUNTS   = JULES_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
+  ROSE_ACCOUNTS   = ROSE_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
   AYESSA_ACCOUNTS  = AYESSA_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
   RACHEL_ACCOUNTS  = RACHEL_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
   // Write status to Google Sheet
@@ -12149,7 +12208,7 @@ async function _syncToAJ() {
   payload.qj_aj_tasks = merged;
 
   // Include live account lists so AJ sees the same clients
-  payload.jules_accounts   = (typeof JULES_ACCOUNTS   !== 'undefined') ? JULES_ACCOUNTS   : JULES_FALLBACK;
+  payload.rose_accounts   = (typeof ROSE_ACCOUNTS   !== 'undefined') ? ROSE_ACCOUNTS   : ROSE_FALLBACK;
   payload.ayessa_accounts  = (typeof AYESSA_ACCOUNTS  !== 'undefined') ? AYESSA_ACCOUNTS  : AYESSA_FALLBACK;
   payload.rachel_accounts  = (typeof RACHEL_ACCOUNTS  !== 'undefined') ? RACHEL_ACCOUNTS  : [];
 
