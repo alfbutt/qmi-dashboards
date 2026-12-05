@@ -10815,42 +10815,53 @@ function _buildRetentionSection() {
     ? Math.round(avgMRR * avgDuration)
     : null;
 
-  // ── Churn rate for a rolling window (months back from today) ─────────────
-  const now = new Date();
-  function churnRateForWindow(monthsBack) {
-    const windowStart = new Date(now.getFullYear(), now.getMonth() - monthsBack, 1);
-    // clients active at window start: signed before windowStart, not churned before windowStart
-    const allClients = [...clients, ...churnedClients];
-    const activeAtStart = allClients.filter(c => {
+  const fmtMo = v => v == null ? '—' : (v % 1 === 0 ? v : v.toFixed(1)) + ' mo';
+
+  // ── Month-by-month churn table (last 12 months + current) ────────────────
+  const now2 = new Date();
+  const allClients = [...clients, ...churnedClients];
+  const monthRows = [];
+  for (let offset = 12; offset >= 0; offset--) {
+    const mStart = new Date(now2.getFullYear(), now2.getMonth() - offset, 1);
+    const mEnd   = new Date(now2.getFullYear(), now2.getMonth() - offset + 1, 1);
+    const isCurrent = offset === 0;
+    const label = mStart.toLocaleString('en-AU', { month: 'short', year: 'numeric' });
+
+    const activeStart = allClients.filter(c => {
       const raw = rawMap[(c.name||'').toLowerCase()];
       const s = parseD(raw?.signDate || '');
-      if (!s || s >= windowStart) return false;
+      if (!s || s >= mStart) return false;
       const e = parseD(c.churnDate || raw?.churnDate || '');
-      return !e || e >= windowStart;
+      return !e || e >= mStart;
     }).length;
-    // churned during window
-    const churnedInWindow = churnedClients.filter(c => {
+
+    const signed = allClients.filter(c => {
+      const raw = rawMap[(c.name||'').toLowerCase()];
+      const s = parseD(raw?.signDate || '');
+      return s && s >= mStart && s < mEnd;
+    }).length;
+
+    const churned = churnedClients.filter(c => {
       const raw = rawMap[(c.name||'').toLowerCase()];
       const e = parseD(c.churnDate || raw?.churnDate || '');
-      return e && e >= windowStart && e <= now;
+      return e && e >= mStart && e < mEnd;
     }).length;
-    if (activeAtStart === 0) return null;
-    return ((churnedInWindow / activeAtStart) * 100);
+
+    const activeEnd = activeStart + signed - churned;
+    const churnRate = activeStart > 0 ? (churned / activeStart * 100) : null;
+    const rateCol   = churnRate == null ? 'var(--muted)' : churnRate === 0 ? 'var(--green)' : churnRate < 10 ? '#fbbf24' : '#f87171';
+    monthRows.push({ label, activeStart, signed, churned, activeEnd, churnRate, rateCol, isCurrent });
   }
 
-  const cr1  = churnRateForWindow(1);
-  const cr3  = churnRateForWindow(3);
-  const cr6  = churnRateForWindow(6);
-  const cr12 = churnRateForWindow(12);
-
-  const fmtRate = v => v == null ? '—' : v.toFixed(1) + '%';
-  const rateColor = v => {
-    if (v == null) return 'var(--muted)';
-    if (v === 0)   return 'var(--green)';
-    if (v < 10)    return '#fbbf24';
-    return '#f87171';
-  };
-  const fmtMo = v => v == null ? '—' : (v % 1 === 0 ? v : v.toFixed(1)) + ' mo';
+  const tableRows = monthRows.map(r => `
+    <tr style="${r.isCurrent ? 'background:rgba(218,184,118,0.06)' : ''}">
+      <td style="padding:5px 10px;font-weight:${r.isCurrent?'700':'400'};color:${r.isCurrent?'var(--accent)':'var(--text)'}">${r.label}${r.isCurrent?' <span style="font-size:0.52rem;opacity:0.55">now</span>':''}</td>
+      <td style="padding:5px 10px;text-align:right">${r.activeStart}</td>
+      <td style="padding:5px 10px;text-align:right;color:${r.signed>0?'var(--green)':'var(--muted)'}">${r.signed > 0 ? '+' + r.signed : '—'}</td>
+      <td style="padding:5px 10px;text-align:right;color:${r.churned>0?'#f87171':'var(--muted)'}">${r.churned > 0 ? '-' + r.churned : '—'}</td>
+      <td style="padding:5px 10px;text-align:right">${r.activeEnd}</td>
+      <td style="padding:5px 10px;text-align:right;color:${r.rateCol};font-weight:700">${r.churnRate == null ? '—' : r.churnRate.toFixed(1) + '%'}</td>
+    </tr>`).join('');
 
   return `
   <div class="ret-wrap">
@@ -10878,28 +10889,21 @@ function _buildRetentionSection() {
       </div>
     </div>
     <hr class="ret-divider">
-    <div style="font-size:0.58rem;font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem">Churn Rate</div>
-    <div class="ret-grid">
-      <div class="ret-tile">
-        <div class="ret-tile-label">Last 30 Days</div>
-        <div class="ret-tile-val" style="color:${rateColor(cr1)}">${fmtRate(cr1)}</div>
-        <div class="ret-tile-sub">of clients active 30d ago</div>
-      </div>
-      <div class="ret-tile">
-        <div class="ret-tile-label">Last 3 Months</div>
-        <div class="ret-tile-val" style="color:${rateColor(cr3)}">${fmtRate(cr3)}</div>
-        <div class="ret-tile-sub">of clients active 3mo ago</div>
-      </div>
-      <div class="ret-tile">
-        <div class="ret-tile-label">Last 6 Months</div>
-        <div class="ret-tile-val" style="color:${rateColor(cr6)}">${fmtRate(cr6)}</div>
-        <div class="ret-tile-sub">of clients active 6mo ago</div>
-      </div>
-      <div class="ret-tile">
-        <div class="ret-tile-label">Last 12 Months</div>
-        <div class="ret-tile-val" style="color:${rateColor(cr12)}">${fmtRate(cr12)}</div>
-        <div class="ret-tile-sub">of clients active 12mo ago</div>
-      </div>
+    <div style="font-size:0.58rem;font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem">Monthly Churn Rate</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:0.68rem">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border2)">
+            <th style="text-align:left;padding:4px 10px 7px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:0.56rem">Month</th>
+            <th style="text-align:right;padding:4px 10px 7px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:0.56rem">Active Start</th>
+            <th style="text-align:right;padding:4px 10px 7px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:0.56rem">Signed</th>
+            <th style="text-align:right;padding:4px 10px 7px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:0.56rem">Churned</th>
+            <th style="text-align:right;padding:4px 10px 7px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:0.56rem">Active End</th>
+            <th style="text-align:right;padding:4px 10px 7px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:0.56rem">Churn %</th>
+          </tr>
+        </thead>
+        <tbody>${tableRows}</tbody>
+      </table>
     </div>
   </div>`;
 }
