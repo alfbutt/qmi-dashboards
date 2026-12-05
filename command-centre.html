@@ -11465,7 +11465,7 @@ function _ceoPauseClient(name) {
   ROSE_ACCOUNTS   = ROSE_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
   AYESSA_ACCOUNTS  = AYESSA_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
   RACHEL_ACCOUNTS  = RACHEL_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
-  _writeClientAction('pause', name);
+  _writeClientAction('churn', name);
   renderCEOOverview();
 }
 
