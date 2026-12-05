@@ -10898,16 +10898,19 @@ async function renderCEOOverview() {
         churnedClients.push({ name, agent, churnDate });
         continue;
       }
-      const pauseInfo = _pausedLocally(name);
-      if (pauseInfo) {
-        pausedClients.push({ name, agent, pausedAt: pauseInfo.pausedAt || '', reason: pauseInfo.reason || '' });
+      // Use sheet status as source of truth for Paused (cross-browser consistent)
+      if (status === 'Paused') {
+        const pauseInfo = _pausedLocally(name);
+        pausedClients.push({ name, agent, pausedAt: pauseInfo?.pausedAt || '', reason: pauseInfo?.reason || '' });
         continue;
       }
       const mrr = mrrByClient[name.toLowerCase()] || 0;
       // Apply agent overrides (localStorage + hardcoded AGENT_OVERRIDES)
       const _localOvs = _getLocalAgentOverrides();
       const effectiveAgent = _localOvs[name] || AGENT_OVERRIDES[name] || agent;
-      clients.push({ name, agent: effectiveAgent, overviewDocUrl, liveDate, billingStartDate, mrr,
+      // Map Jules → Rose (sheet still uses old name)
+      const displayAgent = effectiveAgent === 'Jules' ? 'Rose' : effectiveAgent;
+      clients.push({ name, agent: displayAgent, overviewDocUrl, liveDate, billingStartDate, mrr,
         hasCC: !!(statsUrl && statsUrl.length > 4 && !statsUrl.toLowerCase().includes('not yet')) });
     }
     const localChurned = JSON.parse(localStorage.getItem('qj_churned_clients') || '[]');
@@ -10915,12 +10918,7 @@ async function renderCEOOverview() {
       if (!churnedClients.some(c => c.name.toLowerCase() === n.toLowerCase()))
         churnedClients.push({ name: n, agent: '—', churnDate: '' });
     });
-    const localPaused = JSON.parse(localStorage.getItem('qj_paused_clients') || '[]');
-    localPaused.forEach(p => {
-      if (!pausedClients.some(c => c.name.toLowerCase() === p.name.toLowerCase()) &&
-          !churnedClients.some(c => c.name.toLowerCase() === p.name.toLowerCase()))
-        pausedClients.push({ name: p.name, agent: '—', pausedAt: p.pausedAt || '', reason: p.reason || '' });
-    });
+    // Paused is now driven entirely by sheet status — localStorage paused list not merged
     // Cache the fresh result
     if (clients.length > 0) {
       try { localStorage.setItem('qj_ceo_clients_cache', JSON.stringify({ clients, churnedClients, pausedClients, mrrByClient, ts: Date.now() })); } catch(_) {}
