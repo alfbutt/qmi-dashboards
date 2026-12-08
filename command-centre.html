@@ -1790,8 +1790,25 @@ function fetchWT(url, opts, ms = 12000) {
 const CLIENTS_SHEET_ID = '1wA5UlvTW0gQqqEL0rJNjHz3191ggmAAqXno9T-_yErw';
 
 // Fallback hardcoded lists — used if Clients sheet cannot be reached
-const ROSE_FALLBACK  = ["PrimeBuild Solutions","Quality Custom Homes","Quality Custom Homes PTY LTD","Spa Space","Streamline Building Projects","Imperial Renovations","Imperial Bathrooms","Favourite Home","Kogalo Renovations","Boss Carpentry Group"];
-const AYESSA_FALLBACK = ["Buildavate","Allspec Homes","Silk Touch Joinery","Barco Build","Renovate Right Homes","Rapid Bathroom Specialist"];
+const ROSE_FALLBACK  = [
+  // Active
+  "The CK Team","Boss Carpentry Group","MKCB Renovations","Established Renovations Group",
+  "Vermont Homes","Quality Built Homes","Complete Carpentry and Renovations",
+  "Impeccable Interiors","Kitchen Tek","JDS Developments AUS","JCV Building Group",
+  // Paused (still need attribution if calls come through)
+  "Streamline Building Projects","Quality Custom Homes","Quality Custom Homes PTY LTD",
+  "Cassars On The Move | Renovations","Bisdaq Build","Canterbury Steel Works",
+  "Aust Bath Group","Elite Touch Renovations","Vicrtory Windows and Doors",
+];
+const AYESSA_FALLBACK = [
+  // Active
+  "Silk Touch Joinery","Barco Build","KBG Renovations","Integra Renovations",
+  "Betterbuilding and Construction","DWS Building Co","Built Better Homes",
+  "Auspro Windows","Concept Construction ACT","Caton Construction","2570 Building Company",
+  // Paused
+  "Kogalo Trades - Renovations & Maintenance","Rapid Bathroom Specialists",
+  "Apex Woodworks","Sydney Renovation Group",
+];
 
 // Permanently pinned clients — always merged into the live list even after sheet loads
 const ROSE_PERMANENT   = ["Boss Carpentry Group"];
