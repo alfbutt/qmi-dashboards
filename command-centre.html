@@ -1909,6 +1909,14 @@ function _clientLogoHtml(name) {
 }
 
 // Shared localStorage overrides (managed from QJ Command Centre → Our Clients)
+// One-time reset: stale browser-only agent moves were overriding the Clients sheet
+try {
+  if (!localStorage.getItem('qj_agent_ov_reset_20261218')) {
+    const old = localStorage.getItem('qj_agent_overrides');
+    if (old) { localStorage.setItem('qj_agent_overrides_backup_20261218', old); localStorage.removeItem('qj_agent_overrides'); }
+    localStorage.setItem('qj_agent_ov_reset_20261218', '1');
+  }
+} catch(_) {}
 function _getLocalAgentOverrides() {
   try { return JSON.parse(localStorage.getItem('qj_agent_overrides') || '{}'); } catch(_) { return {}; }
 }
@@ -2143,6 +2151,9 @@ function getAgent(name) {
   // Check hardcoded AGENT_OVERRIDES (keyed by calls-sheet name, handles name mismatches)
   const overrideKey = Object.keys(AGENT_OVERRIDES).find(k => k.toLowerCase() === n);
   if (overrideKey) return AGENT_OVERRIDES[overrideKey];
+  // Calls-sheet name that differs from the Clients-sheet name
+  const accName = Object.keys(CALLS_SHEET_NAME).find(k => CALLS_SHEET_NAME[k].toLowerCase() === n);
+  if (accName) { const a = getAgent(accName); if (a) return a; }
   // Exact match against loaded accounts
   if (ROSE_ACCOUNTS.some(a=>a.toLowerCase()===n))   return 'Rose';
   if (AYESSA_ACCOUNTS.some(a=>a.toLowerCase()===n))  return 'Ayessa';
@@ -2550,7 +2561,7 @@ async function fetchS2LStats() {
       }
 
       // S2L — only from Dec 7 2026 onwards (string compare, timezone-safe)
-      if (dStr >= S2L_START_STR && !isNaN(s2lMins) && s2lMins > 0) {
+      if (dStr >= S2L_START_STR && !isNaN(s2lMins) && s2lMins >= 0) {
         stats[agent].s2l.push(s2lMins);
         if (!stats[agent].clients[company]) stats[agent].clients[company] = [];
         stats[agent].clients[company].push(s2lMins);
@@ -2751,7 +2762,7 @@ function renderCalls(data) {
           <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rose?.avgS2L!=null?Math.round(window._s2lStats.Rose.avgS2L)+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
           <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rose?.todayMins>0?Math.round(window._s2lStats.Rose.todayMins)+'m':'—'}</div><div class="agent-s2l-label">mins on phone today</div></div>
         </div>
-        ${ROSE_ACCOUNTS.length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${ROSE_ACCOUNTS.map(c=>{const v=((window._s2lStats||{}).Rose?.clients||{})[c];return`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${v!=null?Math.round(v)+'m':'—'}</span></div>`;}).join('')}</div>`:''}
+        ${ROSE_ACCOUNTS.length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${ROSE_ACCOUNTS.map(c=>{const v=((window._s2lStats||{}).Rose?.clients||{})[CALLS_SHEET_NAME[c]||c];return`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${v!=null?Math.round(v)+'m':'—'}</span></div>`;}).join('')}</div>`:''}
       </div>
       <div class="agent-card ayessa">
         <div class="agent-name">Ayessa ${todayLeader==='ayessa'?'<span class="leader-tag ayessa">leading</span>':''}</div>
@@ -2766,7 +2777,7 @@ function renderCalls(data) {
           <div><div class="agent-s2l-num">${(window._s2lStats||{}).Ayessa?.avgS2L!=null?Math.round(window._s2lStats.Ayessa.avgS2L)+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
           <div><div class="agent-s2l-num">${(window._s2lStats||{}).Ayessa?.todayMins>0?Math.round(window._s2lStats.Ayessa.todayMins)+'m':'—'}</div><div class="agent-s2l-label">mins on phone today</div></div>
         </div>
-        ${AYESSA_ACCOUNTS.length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${AYESSA_ACCOUNTS.map(c=>{const v=((window._s2lStats||{}).Ayessa?.clients||{})[c];return`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${v!=null?Math.round(v)+'m':'—'}</span></div>`;}).join('')}</div>`:''}
+        ${AYESSA_ACCOUNTS.length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${AYESSA_ACCOUNTS.map(c=>{const v=((window._s2lStats||{}).Ayessa?.clients||{})[CALLS_SHEET_NAME[c]||c];return`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${v!=null?Math.round(v)+'m':'—'}</span></div>`;}).join('')}</div>`:''}
       </div>
       <div class="agent-card rachel">
         <div class="agent-name">Rachel ${todayLeader==='rachel'?'<span class="leader-tag rachel">leading</span>':''}</div>
@@ -2781,7 +2792,7 @@ function renderCalls(data) {
           <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rachel?.avgS2L!=null?Math.round(window._s2lStats.Rachel.avgS2L)+'m':'—'}</div><div class="agent-s2l-label">avg speed to lead</div></div>
           <div><div class="agent-s2l-num">${(window._s2lStats||{}).Rachel?.todayMins>0?Math.round(window._s2lStats.Rachel.todayMins)+'m':'—'}</div><div class="agent-s2l-label">mins on phone today</div></div>
         </div>
-        ${RACHEL_ACCOUNTS.length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${RACHEL_ACCOUNTS.map(c=>{const v=((window._s2lStats||{}).Rachel?.clients||{})[c];return`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${v!=null?Math.round(v)+'m':'—'}</span></div>`;}).join('')}</div>`:''}
+        ${RACHEL_ACCOUNTS.length?`<div class="agent-client-s2l"><div class="agent-client-s2l-label">avg s2l by client</div>${RACHEL_ACCOUNTS.map(c=>{const v=((window._s2lStats||{}).Rachel?.clients||{})[CALLS_SHEET_NAME[c]||c];return`<div class="agent-client-row"><span class="agent-client-name">${c}</span><span class="agent-client-val">${v!=null?Math.round(v)+'m':'—'}</span></div>`;}).join('')}</div>`:''}
       </div>
     </div>
     ${todayLeader?`<div style="text-align:center;font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--muted);margin-bottom:1rem;">🏆 ${todayLeader==='ayessa'?'Ayessa':todayLeader==='rachel'?'Rachel':'Rose'} leads today by ${leadDiff} call${leadDiff!==1?'s':''}</div>`:''}
