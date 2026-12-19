@@ -11662,14 +11662,21 @@ async function renderCEOOverview() {
           </a>
         </div>
         <div style="border:1px solid var(--border);border-radius:14px;overflow:hidden;height:520px;background:var(--surface)">
-          <iframe src="https://docs.google.com/spreadsheets/d/${PAYMENT_LOG_ID}/edit?usp=sharing&rm=minimal"
-            style="width:100%;height:100%;border:none"
-            title="Payment Log"></iframe>
+          <button onclick="_ceoShowPaymentLog(this)" style="width:100%;height:100%;border:none;background:transparent;color:var(--muted);font-family:'DM Mono',monospace;font-size:0.8rem;cursor:pointer">Show Payment Log</button>
         </div>
       </div>
 
     </div>
   </div>`;
+}
+
+// Loaded on click only: the Sheets iframe grabs focus and scrolls the page to itself
+function _ceoShowPaymentLog(btn) {
+  const f = document.createElement('iframe');
+  f.src = `https://docs.google.com/spreadsheets/d/${PAYMENT_LOG_ID}/edit?usp=sharing&rm=minimal`;
+  f.title = 'Payment Log';
+  f.style.cssText = 'width:100%;height:100%;border:none';
+  btn.replaceWith(f);
 }
 
 // ── CEO Social Posts toggle ───────────────────────
