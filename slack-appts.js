@@ -41,18 +41,18 @@
       if (!client || /^test\b/i.test(lead) || /^(test|snapshot)/i.test(client)) continue;
       const contact = (text.match(/contacts\/detail\/(\w+)/) || [])[1] || field('Phone').replace(/\D/g, '').slice(-9) || lead || m.ts;
       const key = norm(client) + '|' + contact;
-      if (!seen.has(key)) { seen.add(key); list.push(client); }
+      if (!seen.has(key)) { seen.add(key); list.push({ client, lead }); }
     }
     return list;
   }
 
   function tally(messages, day) {
     const by = {}, other = {};
-    for (const client of parse(messages, day)) {
+    for (const { client, lead } of parse(messages, day).reverse()) { // Slack sends newest first
       const key = norm(client);
       const agent = agents.map[ALIASES[key] || key];
-      const bucket = ['Rose', 'Ayessa', 'Rachel'].includes(agent) ? (by[agent] = by[agent] || {}) : other;
-      bucket[client] = (bucket[client] || 0) + 1;
+      if (['Rose', 'Ayessa', 'Rachel'].includes(agent)) (by[agent] = by[agent] || []).push({ client, lead });
+      else other[client] = (other[client] || 0) + 1;
     }
     return { by, other };
   }
@@ -84,6 +84,8 @@
   }
 
   const names = o => Object.entries(o).map(([n, c]) => `${esc(n)}${c > 1 ? ' ×' + c : ''}`).join('<br>');
+  // one line per appointment: who was booked, and which company it was for
+  const appts = list => list.map(a => `<div style="margin-bottom:.35rem"><strong>${esc(a.lead || 'Name not given')}</strong> · ${esc(a.client)}</div>`).join('');
   const SLACK_HELP = {
     not_in_channel: 'Type /invite @your-bot in #booking-alerts',
     channel_not_found: 'Type /invite @your-bot in #booking-alerts',
@@ -95,9 +97,9 @@
     for (const [agent, cls] of [['Rose', '.rose'], ['Rose', '.jules'], ['Ayessa', '.ayessa'], ['Rachel', '.rachel']]) {
       const box = document.querySelector(`.agent-card${cls} .agent-appt-stat`);
       if (!box) continue;
-      const mine = state.status === 'ok' ? state.by[agent] || {} : {};
-      const count = state.status === 'ok' ? Object.values(mine).reduce((a, b) => a + b, 0) : '—';
-      let extra = names(mine);
+      const mine = state.status === 'ok' ? state.by[agent] || [] : [];
+      const count = state.status === 'ok' ? mine.length : '—';
+      let extra = appts(mine);
       if (state.status === 'setup') extra = '<a href="#" onclick="connectSlackAppts();return false">Connect Slack to count bookings</a>';
       if (state.status === 'error') extra = `Slack: ${esc(SLACK_HELP[state.error] || state.error)} · <a href="#" onclick="connectSlackAppts();return false">change token</a>`;
       box.innerHTML = `<div class="agent-appt-count">${count}</div><div class="agent-appt-label">appts booked today</div>
