@@ -1495,6 +1495,7 @@
 
   <!-- ══ CEO DASHBOARD ══ -->
   <div id="page-ceo-overview" class="page"><div id="app-ceo-overview"></div></div>
+<div id="page-ceo-data" class="page"><div id="app-ceo-data"></div></div>
   <div id="page-ceo-todos"    class="page"><div id="app-ceo-todos"></div></div>
   <div id="page-ceo-agents"   class="page"><div id="app-ceo-agents"></div></div>
   <div id="page-ceo-speed"    class="page"><div id="app-ceo-speed"></div></div>
@@ -3203,6 +3204,7 @@ const NAV_STRUCTURE = {
     icon: '👑',
     subs: [
       { id: 'ceo-overview',      label: 'Overview'          },
+      { id: 'ceo-data',          label: '📊 Overall Data'   },
       { id: 'ceo-todos',         label: 'To-Do'             },
       { id: 'ceo-agents',        label: 'Agents'            },
       { id: 'ceo-speed',         label: '⚡ Speed to Lead'  },
@@ -3355,6 +3357,7 @@ function switchPage(page) {
   else if (page.startsWith('pm-'))    renderPMPage(page);
   if (page === 'ad-clients')    renderAdClientsPage();
   if (page === 'ceo-overview')  renderCEOOverview();
+  if (page === 'ceo-data')      renderOverallData();
   if (page === 'ceo-todos')     renderCEOTodos();
   if (page === 'ceo-agents')    renderCEOAgents();
   if (page === 'ceo-speed')     renderSpeedToLead();
@@ -14823,5 +14826,6 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
+<script src="overall-data.js"></script>
 </body>
 </html>
