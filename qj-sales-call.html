@@ -4375,6 +4375,7 @@ ${PACE}
   recalc();
   syncDynamicText();
   (function() { const n = _pastGet().length; if (n) { const b = document.getElementById('tab-history'); if (b) b.textContent = '📁 Past Calls (' + n + ')'; } })();
+  if (location.hash === '#live') switchMode('live');
 </script>
 </body>
 </html>
