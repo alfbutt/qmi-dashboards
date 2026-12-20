@@ -1140,7 +1140,7 @@ function renderLeads(leads) {
     const qualActY=`<button class="act-btn${l.qual==='Y'?' active-y':''}" onclick="setVal(event,${l.rowIndex},9,'Y','qual','Y')">✓ Qualified</button>`;
     const qualActN=`<button class="act-btn${l.qual==='N'?' active-n':''}" onclick="setVal(event,${l.rowIndex},9,'N','qual','N')">✗ Not Qual.</button>`;
     const closedAct=`<button class="act-btn${l.closed.startsWith('Y')?' active-gold':''}" onclick="setVal(event,${l.rowIndex},12,'Y - New Patient','closed','Y - New Patient')">🏆 Converted to Client</button>`;
-    const notClosedAct=`<button class="act-btn" onclick="setVal(event,${l.rowIndex},12,'','closed','')">Not Converted</button>`;
+    const notClosedAct=`<button class="act-btn" onclick="notConverted(event,${l.rowIndex})">Not Converted</button>`;
     const ghlBtn=l.ghl?`<a href="${l.ghl}" target="_blank" class="ghl-link"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Open in GHL</a>`:'';
     const notesSection=l.notes?`<div class="notes-text">${l.notes}</div>`:'';
     return `<div class="lead-card" id="card-${l.rowIndex}" onclick="toggleCard(${l.rowIndex})">
@@ -1230,6 +1230,27 @@ async function setVal(event, rowIndex, colIndex, value, field, fieldVal) {
   renderAnalytics(); // live recalculate
   updateCardDisplay(rowIndex, lead);
   showToast(ok?'✓ Saved to Sheet':'📤 Saved locally', ok?'success':'');
+}
+
+// Undo a sale: clear Converted and every figure that came with it
+async function notConverted(event, rowIndex) {
+  event.stopPropagation();
+  const lead = allLeads.find(l=>l.rowIndex===rowIndex);
+  if (!lead) return;
+  if ((lead.mrr||lead.cash||lead.contracted||lead.comm) && !confirm(`Remove the sale and all its figures for ${lead.name}?`)) return;
+  const cleared = {closed:'', mrr:0, cash:0, contracted:0, comm:0};
+  Object.assign(lead, cleared);
+  localOverrides[rowIndex] = Object.assign(localOverrides[rowIndex]||{}, cleared);
+  saveLocalOverrides();
+  delete cashDates[rowIndex]; saveCashDates();
+  delete leftClients[rowIndex]; localStorage.setItem('ct_left', JSON.stringify(leftClients));
+  ['mrr','cash','contr','comm'].forEach(k => { const el = document.getElementById(k+'-'+rowIndex); if (el) el.value = ''; });
+  updateCardDisplay(rowIndex, lead);
+  renderLeadsStats(); renderFilters(); renderAnalytics();
+  showToast('Removing sale…');
+  let ok = true;
+  for (const col of [13,14,15,16,17]) ok = await writeToSheet(rowIndex, col, '') && ok;
+  showToast(ok?'✓ Sale removed from Sheet':'📤 Removed here, but the Sheet did not update', ok?'success':'');
 }
 
 async function saveRev(event, rowIndex) {
