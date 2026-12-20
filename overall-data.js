@@ -142,14 +142,14 @@
   const sum = (list, f) => list.reduce((a, x) => a + f(x), 0);
   const booked = (list, i) => sum(list, x => x.booked ? x.booked[i] : 0);
 
-  const TH = 'padding:8px 10px;font-size:0.6rem;font-family:\'DM Mono\',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;border-bottom:1px solid var(--border2);white-space:nowrap';
+  const TH = 'padding:8px 10px;font-size:0.6rem;font-family:\'Plus Jakarta Sans\',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:right;border-bottom:1px solid var(--border2);white-space:nowrap';
   const TD = 'padding:9px 10px;font-size:0.78rem;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap';
   const table = (heads, body) => `<div style="overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface)"><table style="width:100%;border-collapse:collapse">
     <thead><tr>${heads.map((h, i) => `<th style="${TH}${i ? '' : ';text-align:left'}">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
   const tr = (cells, bold) => `<tr style="${bold ? 'font-weight:800' : ''}">${cells.map((c, i) => `<td style="${TD}${i ? '' : ';text-align:left'}">${c}</td>`).join('')}</tr>`;
   const tile = (label, value) => `<div style="border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:1rem 1.1rem">
     <div style="font-size:1.6rem;font-weight:800;letter-spacing:-.02em">${value}</div>
-    <div style="font-size:0.6rem;font-family:'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:.25rem">${label}</div></div>`;
+    <div style="font-size:0.6rem;font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:.25rem">${label}</div></div>`;
   const title = t => `<div class="ceo-section-title" style="margin:2rem 0 .75rem">${t}</div>`;
   const note = t => `<div style="font-size:0.7rem;color:var(--muted);margin-top:.6rem;line-height:1.6">${t}</div>`;
 
