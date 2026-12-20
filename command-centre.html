@@ -2037,6 +2037,7 @@ async function fetchClientsData() {
     const res  = await fetchWT(`${PROXY_URL}?id=${CLIENTS_SHEET_ID}&sheet=Clients`);
     const rows = await res.json();
     if (!Array.isArray(rows) || rows.length < 2) return;
+    window._offRows = rows;
     const rose = [], ayessa = [], rachel = [];
     // Store raw client data (including chatIds, sign/churn dates) for WhatsApp scraping + monthly activity
     window._clientsRaw = [];
@@ -3034,7 +3035,7 @@ function switchOverviewPeriod(days) {
 // ════════════════════════════════════════════════
 // ── TWO-LEVEL NAV ──────────────────────────────
 // Ordered list for sidebar rendering
-const NAV_ORDER = ['ceo','growth','pm','sops','onboarding','intelligence','fulfilment'];
+const NAV_ORDER = ['ceo','growth','pm','onboarding','intelligence','fulfilment'];
 
 const NAV_STRUCTURE = {
   ceo: {
@@ -3066,13 +3067,9 @@ const NAV_STRUCTURE = {
     subs: [
       { id: 'pm-onboarding',  label: '🆕 New Client Onboarding' },
       { id: 'pm-offboarding', label: '🔴 Client Offboarding' },
-      { id: 'pm-media',       label: 'AJ' },
-      { id: 'pm-systems',      label: 'Systems Operator' },
-      { id: 'pm-media-buyer',  label: '🎨 Media Buyer'   },
+      { id: 'pm-media',     label: 'Client Creative Fulfilment' },
       { id: 'pm-onboarder', label: 'Onboarder' },
       { id: 'pm-csm',       label: 'CSM' },
-      { id: 'pm-setter',    label: 'Setter' },
-      { id: 'pm-closer',    label: 'Closer' },
       { id: 'pm-ob-deck',  label: '🎯 Onboarding Deck' },
     ],
     default: 'pm-onboarding'
@@ -3106,7 +3103,7 @@ const NAV_STRUCTURE = {
     default: 'assistant'
   },
   fulfilment: {
-    label: 'Client Fulfilment',
+    label: 'Call Centre',
     icon: '🏢',
     subs: [
       { id: 'calls',        label: 'Calls' },
@@ -3114,7 +3111,6 @@ const NAV_STRUCTURE = {
       { id: 'overview',     label: 'Overview' },
       { id: 'ad-clients',   label: 'Ad Clients' },
       { id: 'clients',      label: 'Our Clients' },
-      { id: 'callbacks',    label: 'Callbacks' },
     ],
     default: 'calls'
   },
@@ -5149,7 +5145,7 @@ function renderCEOObDeck() {
             onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
             📄 Onboarding Doc ↗
           </a>
-          <a href="http://localhost:8766/qj-onboarding-slides.html" target="_blank"
+          <a href="qj-onboarding-slides.html" target="_blank"
             style="display:inline-flex;align-items:center;gap:0.4rem;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:0.7rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted);text-decoration:none;cursor:pointer"
             onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'"
             onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">
@@ -5158,7 +5154,7 @@ function renderCEOObDeck() {
         </div>
       </div>
       <iframe
-        src="http://localhost:8766/qj-onboarding-slides.html"
+        src="qj-onboarding-slides.html"
         style="flex:1;border:1px solid var(--border);border-radius:16px;width:100%;background:var(--surface)"
         frameborder="0"
         allow="fullscreen"
@@ -6487,11 +6483,11 @@ function renderPMOnboardingPage() {
       <div style="border:1px solid var(--border);border-radius:14px;overflow:hidden">
         <div style="padding:0.6rem 1rem;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
           <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted)">🎯 Onboarding Deck</div>
-          <a href="http://localhost:8766/qj-onboarding-slides.html" target="_blank"
+          <a href="qj-onboarding-slides.html" target="_blank"
             style="font-size:0.62rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--accent);text-decoration:none;opacity:0.7"
             onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.7'">⛶ Full screen</a>
         </div>
-        <iframe src="http://localhost:8766/qj-onboarding-slides.html"
+        <iframe src="qj-onboarding-slides.html"
           style="width:100%;height:420px;border:none;display:block"
           title="Onboarding Presentation"></iframe>
       </div>
@@ -6560,117 +6556,8 @@ function renderPMOnboardingPage() {
   const curMonth     = new Date().getMonth();
   const curMonthName = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][curMonth];
 
-  const statusToolsSection = `
-  <div style="background:var(--surface);border:1px solid rgba(181,135,13,0.2);border-radius:16px;overflow:hidden;margin-bottom:1.75rem">
-    <div style="background:rgba(181,135,13,0.06);padding:0.8rem 1.2rem;border-bottom:1px solid rgba(181,135,13,0.12)">
-      <div style="font-size:0.78rem;font-weight:800;color:var(--accent)">⚡ Client Account Status</div>
-      <div style="font-size:0.62rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted);margin-top:2px">Pause, free month, or log money owed — changes reflect instantly in the CEO dashboard</div>
-    </div>
-    <div style="padding:1rem 1.2rem;display:flex;flex-direction:column;gap:1rem">
-
-      <!-- Row of actions -->
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem">
-
-        <!-- Pause -->
-        <div style="background:var(--surface2);border:1px solid rgba(217,119,6,0.2);border-radius:12px;padding:0.85rem">
-          <div style="font-size:0.62rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;color:var(--amber);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.6rem">⏸ Pause Client</div>
-          <select id="ob-pause-client" style="width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-size:0.72rem;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:0.4rem">
-            <option value="">— Select client —</option>
-            ${clients.map(c=>`<option value="${c}">${c}</option>`).join('')}
-          </select>
-          <select id="ob-pause-reason" style="width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-size:0.72rem;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:0.6rem">
-            <option value="">— Reason —</option>
-            <option>Payment issue</option>
-            <option>Client request</option>
-            <option>Temporary hold</option>
-            <option>Other</option>
-          </select>
-          <button onclick="(()=>{const c=document.getElementById('ob-pause-client').value;const r=document.getElementById('ob-pause-reason').value;if(!c)return;_pauseClient(c,r);})()"
-            style="width:100%;padding:5px;background:var(--amber);color:#fff;border:none;border-radius:7px;font-size:0.7rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer">
-            ⏸ Pause
-          </button>
-        </div>
-
-        <!-- Free Month -->
-        <div style="background:var(--surface2);border:1px solid rgba(52,211,153,0.2);border-radius:12px;padding:0.85rem">
-          <div style="font-size:0.62rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;color:var(--green);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.6rem">🎁 Free Month</div>
-          <select id="ob-free-client" style="width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-size:0.72rem;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:0.4rem">
-            <option value="">— Select client —</option>
-            ${clients.map(c=>`<option value="${c}">${c}</option>`).join('')}
-          </select>
-          <select id="ob-free-month" style="width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-size:0.72rem;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:0.6rem">
-            ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((m,i)=>`<option value="${i}" ${i===curMonth?'selected':''}>${m}</option>`).join('')}
-          </select>
-          <button onclick="(()=>{const c=document.getElementById('ob-free-client').value;const mo=parseInt(document.getElementById('ob-free-month').value);if(!c)return;setMonthStatus(c,mo,'free');const el=document.getElementById('ob-free-status');if(el){el.textContent='✓ Free month set for '+c;setTimeout(()=>el.textContent='',3000);}})()"
-            style="width:100%;padding:5px;background:var(--green);color:#fff;border:none;border-radius:7px;font-size:0.7rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer">
-            🎁 Set Free Month
-          </button>
-        </div>
-
-        <!-- Owed -->
-        <div style="background:var(--surface2);border:1px solid rgba(248,113,113,0.2);border-radius:12px;padding:0.85rem">
-          <div style="font-size:0.62rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;color:#f87171;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.6rem">💸 Client Owes</div>
-          <select id="ob-owed-client" style="width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-size:0.72rem;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:0.4rem">
-            <option value="">— Select client —</option>
-            ${clients.map(c=>`<option value="${c}">${c}</option>`).join('')}
-          </select>
-          <input id="ob-owed-amount" type="number" placeholder="Amount owed ($)" min="0"
-            style="width:100%;box-sizing:border-box;padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--text);font-size:0.72rem;font-family:'Plus Jakarta Sans',sans-serif;margin-bottom:0.6rem;outline:none">
-          <button onclick="_logOwed()"
-            style="width:100%;padding:5px;background:#f87171;color:#fff;border:none;border-radius:7px;font-size:0.7rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer">
-            💸 Log Owed
-          </button>
-        </div>
-      </div>
-
-      <!-- Status feedback -->
-      <div id="ob-free-status" style="font-size:0.65rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--green);min-height:14px"></div>
-
-      <!-- Active paused list -->
-      ${pausedList2.length > 0 ? `
-      <div>
-        <div style="font-size:0.6rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem">Currently Paused</div>
-        <div style="display:flex;flex-direction:column;gap:0.4rem">
-          ${pausedList2.map(p=>`
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.55rem 0.85rem;background:rgba(217,119,6,0.06);border:1px solid rgba(217,119,6,0.2);border-radius:8px">
-            <div>
-              <span style="font-size:0.78rem;font-weight:700;color:var(--text)">${p.name}</span>
-              ${p.reason?`<span style="font-size:0.62rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted);margin-left:8px">${p.reason}</span>`:''}
-            </div>
-            <button data-client="${p.name.replace(/"/g,'&quot;')}" onclick="_unpauseClient(this.dataset.client)"
-              style="padding:3px 10px;font-size:0.62rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--green);border-radius:6px;cursor:pointer">
-              ▶ Reactivate
-            </button>
-          </div>`).join('')}
-        </div>
-      </div>` : ''}
-
-      <!-- Owed list -->
-      ${owedList.length > 0 ? `
-      <div>
-        <div style="font-size:0.6rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem">Money Owed</div>
-        <div style="display:flex;flex-direction:column;gap:0.4rem">
-          ${owedList.map(o=>`
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.55rem 0.85rem;background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.18);border-radius:8px">
-            <div>
-              <span style="font-size:0.78rem;font-weight:700;color:var(--text)">${o.name}</span>
-              <span style="font-size:0.78rem;font-weight:800;color:#f87171;margin-left:8px">$${Number(o.amount).toLocaleString()}</span>
-              <span style="font-size:0.62rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted);margin-left:8px">${new Date(o.loggedAt).toLocaleDateString('en-AU',{day:'2-digit',month:'short'})}</span>
-            </div>
-            <button data-client="${o.name.replace(/"/g,'&quot;')}" onclick="_clearOwed(this.dataset.client)"
-              style="padding:3px 10px;font-size:0.62rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--green);border-radius:6px;cursor:pointer">
-              ✓ Cleared
-            </button>
-          </div>`).join('')}
-        </div>
-      </div>` : ''}
-
-    </div>
-  </div>`;
-
   el.innerHTML = `
     <div style="padding:0;max-width:1200px">
-      ${statusToolsSection}
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.75rem">
         <div>
           <div style="font-size:1.15rem;font-weight:800;letter-spacing:-0.02em">🆕 New Client Onboarding</div>
@@ -6716,7 +6603,7 @@ function renderPMOnboardingPage() {
 // ════════════════════════════════════════════════
 
 const OFF_TASKS_ALFIE = [
-  { id: 'off-alf-1', label: 'Churn the client through the Command Centre',  desc: 'Go to the Onboarding tab in the Command Centre, find the client and hit the Churn button. This marks them as churned in the Clients sheet and Payment Log automatically.' },
+  { id: 'off-alf-1', label: 'Churn the client through the Command Centre',  desc: 'Go to the CEO Overview, find the client and hit the Churn button. This marks them as churned in the Clients sheet.' },
   { id: 'off-alf-2', label: 'Put the end date in the Payment Log',          desc: 'Open the Payment Log Google Sheet and enter the client\'s end date in column D (End Date) on their row.' },
   { id: 'off-alf-3', label: 'Remove the client from the Payment Log',       desc: 'Once the final invoice period has passed, remove or archive the client\'s row from the Payment Log Google Sheet.' },
 ];
@@ -6752,53 +6639,62 @@ function _offToggleTask(clientName, person, taskId) {
   renderPMOffboardingPage();
 }
 
-function _offAddProject() {
-  const sel = document.getElementById('off-client-sel');
-  const clientName = sel?.value?.trim();
-  if (!clientName) return;
-  const projects = _offGetProjects();
-  if (projects.find(p => p.client === clientName)) { alert(`Offboarding already exists for "${clientName}".`); return; }
-  projects.unshift({ client: clientName, created: new Date().toISOString() });
-  _offSaveProjects(projects);
+function _offHidden() {
+  try { return JSON.parse(localStorage.getItem('qj_off_hidden') || '{}'); } catch(e) { return {}; }
+}
+function _offHide(clientName, stamp) {
+  const h = _offHidden(); h[clientName.toLowerCase()] = stamp;
+  localStorage.setItem('qj_off_hidden', JSON.stringify(h));
   renderPMOffboardingPage();
 }
-
-function _offRemoveProject(clientName) {
-  if (!confirm(`Remove offboarding project for "${clientName}"?`)) return;
-  _offSaveProjects(_offGetProjects().filter(p => p.client !== clientName));
-  ['aj','alfie'].forEach(person => localStorage.removeItem(`qj_off_done_${person}_${clientName.replace(/\s+/g,'_')}`));
-  renderPMOffboardingPage();
+function _offUnhide(clientName) {
+  const h = _offHidden(); delete h[String(clientName).toLowerCase()];
+  localStorage.setItem('qj_off_hidden', JSON.stringify(h));
 }
 
-function _offChurnAndClose(clientName) {
-  if (!confirm(`Mark "${clientName}" as churned in the Google Sheet and close offboarding?`)) return;
-  // Write churn to sheet
-  _writeClientAction('churn', clientName);
-  // Add to local churned list so dashboard updates immediately
-  try {
-    const list = JSON.parse(localStorage.getItem('qj_churned_clients') || '[]');
-    if (!list.includes(clientName)) list.push(clientName);
-    localStorage.setItem('qj_churned_clients', JSON.stringify(list));
-  } catch(_) {}
-  // Remove offboarding project
-  _offSaveProjects(_offGetProjects().filter(p => p.client !== clientName));
-  ['aj','alfie'].forEach(person => localStorage.removeItem(`qj_off_done_${person}_${clientName.replace(/\s+/g,'_')}`));
-  fetchClientsData().then(() => renderPMOffboardingPage());
+// Churn dates in the sheet are yyyy-mm-dd or dd/mm/yyyy
+function _offParseDate(v) {
+  const t = String(v || '').trim();
+  let m = t.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return new Date(+m[1], m[2]-1, +m[3]).getTime();
+  m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  return m ? new Date(+m[3], m[2]-1, +m[1]).getTime() : 0;
 }
 
-window._offToggleTask    = _offToggleTask;
-window._offAddProject    = _offAddProject;
-window._offRemoveProject = _offRemoveProject;
-window._offChurnAndClose = _offChurnAndClose;
+function _offLeavers(rows) {
+  let paused = [];
+  try { paused = JSON.parse(localStorage.getItem('qj_paused_clients') || '[]'); } catch(e) {}
+  return rows.slice(1).map(r => {
+    const name = String(r[0]||'').trim(), status = String(r[8]||'').trim();
+    if (!name || (status !== 'Churned' && status !== 'Paused')) return null;
+    const local = paused.find(p => String(p.name).toLowerCase() === name.toLowerCase());
+    const when = status === 'Churned' ? _offParseDate(r[29]) : (local ? Date.parse(local.pausedAt) || 0 : 0);
+    return { name, status, when, stamp: status + '|' + when };
+  }).filter(Boolean).sort((a,b) => b.when - a.when || a.name.localeCompare(b.name));
+}
+
+let _offOpen = new Set();
+let _offFetched = 0;
+
+window._offToggleTask = _offToggleTask;
+window._offHide       = _offHide;
+window._offOpen       = _offOpen;
 
 function renderPMOffboardingPage() {
   const el = document.getElementById('app-pm-offboarding');
   if (!el) return;
 
-  const projects = _offGetProjects();
-  const clients  = window._clientsPageData
-    ? window._clientsPageData.slice(1).map(r => String(r[0]||'').trim()).filter(Boolean)
-    : [...(ROSE_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
+  // Show what we have, and re-read the sheet so new churns and pauses appear
+  if (Date.now() - _offFetched > 30000) {
+    _offFetched = Date.now();
+    fetchClientsData().then(renderPMOffboardingPage).catch(() => {});
+  }
+  if (!window._offRows) {
+    el.innerHTML = '<div class="loading"><div class="spinner"></div>loading clients...</div>';
+    return;
+  }
+  const hidden  = _offHidden();
+  const leavers = _offLeavers(window._offRows).filter(c => hidden[c.name.toLowerCase()] !== c.stamp);
 
   const videoBadge = `<span style="font-size:0.58rem;background:rgba(248,113,113,0.12);color:#f87171;border:1px solid rgba(248,113,113,0.25);border-radius:4px;padding:1px 5px;margin-left:6px;font-family:'Plus Jakarta Sans',sans-serif;letter-spacing:0.03em;vertical-align:middle">▶ VIDEO</span>`;
 
@@ -6841,119 +6737,37 @@ function renderPMOffboardingPage() {
     </div>`;
   };
 
-  const cards = projects.length === 0
-    ? `<div style="text-align:center;padding:4rem 2rem;color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.78rem;background:var(--surface);border:1px solid var(--border);border-radius:16px">
-        No active offboarding projects.<br>
-        <span style="font-size:0.68rem;opacity:0.6">Use the selector above to start an offboarding project for a churning client.</span>
-      </div>`
-    : projects.map(p => {
-        const created = new Date(p.created).toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'numeric'});
-        const ajDone    = _offGetDone(p.client, 'aj');
-        const alfieDone = _offGetDone(p.client, 'alfie');
-        const allTasks  = [...OFF_TASKS_AJ, ...OFF_TASKS_ALFIE];
-        const totalDone = OFF_TASKS_AJ.filter(t=>ajDone.has(t.id)).length + OFF_TASKS_ALFIE.filter(t=>alfieDone.has(t.id)).length;
-        const totalAll  = allTasks.length;
-        const allDone   = totalAll > 0 && totalDone === totalAll;
-        return `<div style="background:var(--surface2);border:1px solid ${allDone?'rgba(52,211,153,0.3)':'rgba(248,113,113,0.2)'};border-radius:18px;padding:1.25rem 1.4rem;display:flex;flex-direction:column;gap:1rem">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem">
-            <div>
-              <div style="font-size:1rem;font-weight:800;letter-spacing:-0.02em;color:var(--text)">${p.client}</div>
-              <div style="font-size:0.62rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted);margin-top:3px">Started ${created}${totalAll>0?' · '+totalDone+'/'+totalAll+' tasks complete':''}</div>
-            </div>
-            <div style="display:flex;align-items:center;gap:0.75rem">
-              ${allDone?`<span style="font-size:0.68rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--green);font-weight:700;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.25);border-radius:6px;padding:3px 9px">✓ Offboarding Complete</span>`:''}
-              <button data-client="${p.client.replace(/"/g,'&quot;')}" onclick="_offChurnAndClose(this.dataset.client)"
-                style="padding:4px 12px;font-size:0.65rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;background:rgba(224,84,84,0.1);border:1px solid rgba(224,84,84,0.35);color:#e05454;border-radius:7px;cursor:pointer;white-space:nowrap"
-                title="Mark churned in Google Sheet and close this offboarding">✕ Churn & Close</button>
-              <button data-client="${p.client.replace(/"/g,'&quot;')}" onclick="_offRemoveProject(this.dataset.client)" title="Remove without churning in sheet"
-                style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.8rem;opacity:0.4;padding:2px 5px"
-                onmouseover="this.style.opacity='1';this.style.color='#f87171'" onmouseout="this.style.opacity='0.4';this.style.color='var(--muted)'">✕</button>
-            </div>
-          </div>
-          <div style="display:flex;gap:1rem;flex-wrap:wrap">
-            ${mkCol(p.client, OFF_TASKS_ALFIE, 'alfie', '👤 Alfie — Onboarder', '#a78bfa')}
-            ${mkCol(p.client, OFF_TASKS_AJ,    'aj',    '🎨 AJ — Media Buyer',  '#b5870d')}
-          </div>
-        </div>`;
-      }).join('');
-
-  // Paused clients
-  const pausedList = (() => { try { return JSON.parse(localStorage.getItem('qj_paused_clients') || '[]'); } catch(_) { return []; } })();
-
-  const pausedCards = pausedList.length === 0 ? `
-    <div style="text-align:center;padding:1.5rem;color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.72rem;background:var(--surface);border:1px dashed var(--border);border-radius:12px">
-      No clients currently paused
-    </div>` :
-    pausedList.map(p => {
-      const since = new Date(p.pausedAt).toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'numeric'});
-      return `<div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding:0.75rem 1rem;background:var(--surface);border:1px solid rgba(217,119,6,0.3);border-radius:10px;flex-wrap:wrap">
-        <div>
-          <div style="font-size:0.82rem;font-weight:700;color:var(--text)">${p.name}</div>
-          <div style="font-size:0.62rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted);margin-top:2px">Paused ${since}${p.reason ? ' · ' + p.reason : ''}</div>
-        </div>
-        <button data-client="${p.name.replace(/"/g,'&quot;')}" onclick="_unpauseClient(this.dataset.client);_writeClientAction('reactivate',this.dataset.client);fetchClientsData()"
-          style="padding:5px 14px;font-size:0.68rem;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:var(--green);border-radius:7px;cursor:pointer;white-space:nowrap">
-          ▶ Reactivate
-        </button>
-      </div>`;
-    }).join('');
+  const total = OFF_TASKS_ALFIE.length + OFF_TASKS_AJ.length;
+  const cards = leavers.map((c, i) => {
+    const a = _offGetDone(c.name, 'alfie'), j = _offGetDone(c.name, 'aj');
+    const n = OFF_TASKS_ALFIE.filter(t => a.has(t.id)).length + OFF_TASKS_AJ.filter(t => j.has(t.id)).length;
+    const open = _offOpen.has(c.name) || (c.when && Date.now() - c.when < 30*864e5);
+    const colour = c.status === 'Churned' ? '#e05454' : '#d97706';
+    const date = c.when ? new Date(c.when).toLocaleDateString('en-AU',{day:'2-digit',month:'short',year:'numeric'}) : '';
+    const safe = c.name.replace(/"/g,'&quot;');
+    return `<details data-client="${safe}" ${open?'open':''} ontoggle="this.open?_offOpen.add(this.dataset.client):_offOpen.delete(this.dataset.client)"
+        style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:0.9rem 1.2rem">
+      <summary style="cursor:pointer;display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
+        <span style="font-size:0.95rem;font-weight:800;color:var(--text)">${c.name}</span>
+        <span style="font-size:0.62rem;font-weight:700;color:${colour};border:1px solid ${colour};border-radius:6px;padding:2px 8px">${c.status}${date?' · '+date:''}</span>
+        <span style="margin-left:auto;font-size:0.68rem;color:${n===total?'var(--green)':'var(--muted)'};font-weight:700">${n}/${total} tasks</span>
+      </summary>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.9rem">
+        ${mkCol(c.name, OFF_TASKS_ALFIE, 'alfie', '👤 Alfie — Onboarder', '#a78bfa')}
+        ${mkCol(c.name, OFF_TASKS_AJ,    'aj',    '🎨 AJ — Media Buyer',  '#b5870d')}
+      </div>
+      <div style="text-align:right;margin-top:0.75rem">
+        <button data-client="${safe}" data-stamp="${c.stamp}" onclick="_offHide(this.dataset.client,this.dataset.stamp)"
+          style="padding:4px 12px;font-size:0.65rem;font-weight:700;background:none;border:1px solid var(--border2);border-radius:7px;color:var(--muted);cursor:pointer">✓ Finished, take off the list</button>
+      </div>
+    </details>`;
+  }).join('');
 
   el.innerHTML = `
-    <div style="max-width:1200px;display:flex;flex-direction:column;gap:2rem">
-
-      <!-- ⏸ Pause a Client -->
-      <div style="background:var(--surface);border:1px solid rgba(217,119,6,0.25);border-radius:16px;overflow:hidden">
-        <div style="background:rgba(217,119,6,0.07);padding:0.85rem 1.3rem;border-bottom:1px solid rgba(217,119,6,0.15);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem">
-          <div>
-            <div style="font-size:0.82rem;font-weight:800;color:var(--amber)">⏸ Pause a Client</div>
-            <div style="font-size:0.62rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted);margin-top:2px">Payment issue, free month, or temporary hold — their status changes to Paused in the CEO dashboard</div>
-          </div>
-          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
-            <select id="pause-client-sel" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:0.7rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);cursor:pointer">
-              <option value="">— Select client —</option>
-              ${clients.map(c=>`<option value="${c}">${c}</option>`).join('')}
-            </select>
-            <select id="pause-reason-sel" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:0.7rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);cursor:pointer">
-              <option value="">— Reason —</option>
-              <option value="Payment issue">Payment issue</option>
-              <option value="Free month">Free month</option>
-              <option value="Client request">Client request</option>
-              <option value="Temporary hold">Temporary hold</option>
-              <option value="Other">Other</option>
-            </select>
-            <button onclick="(function(){const c=document.getElementById('pause-client-sel').value;const r=document.getElementById('pause-reason-sel').value;if(!c){alert('Select a client first');return;}_pauseClient(c,r);})()"
-              style="padding:6px 16px;font-size:0.7rem;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;background:var(--amber);color:#fff;border:none;border-radius:8px;cursor:pointer;white-space:nowrap">
-              ⏸ Pause
-            </button>
-          </div>
-        </div>
-        <div style="padding:0.9rem 1.3rem;display:flex;flex-direction:column;gap:0.5rem">
-          ${pausedCards}
-        </div>
-      </div>
-
-      <!-- 🔴 Offboarding Projects -->
-      <div>
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.75rem">
-          <div>
-            <div style="font-size:1.15rem;font-weight:800;letter-spacing:-0.02em">🔴 Client Offboarding</div>
-            <div style="font-size:0.7rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--muted);margin-top:4px">
-              ${projects.length} active project${projects.length!==1?'s':''} · manually started when a client churns
-            </div>
-          </div>
-          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
-            <select id="off-client-sel" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:0.7rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);cursor:pointer">
-              <option value="">— Select churning client —</option>
-              ${clients.map(c=>`<option value="${c}">${c}</option>`).join('')}
-            </select>
-            <button onclick="_offAddProject()" style="background:var(--red);border:none;border-radius:8px;padding:6px 16px;font-size:0.7rem;font-family:'Plus Jakarta Sans',sans-serif;color:#fff;cursor:pointer;font-weight:700">
-              + Start Offboarding
-            </button>
-          </div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:1.5rem">${cards}</div>
-      </div>
-
+    <div style="max-width:1200px">
+      <div style="font-size:1.15rem;font-weight:800;letter-spacing:-0.02em">🔴 Client Offboarding</div>
+      <div style="font-size:0.7rem;color:var(--muted);margin:4px 0 1.25rem">${leavers.length} churned or paused clients · newest first · click a name to see its tasks</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem">${cards || '<div style="padding:3rem;text-align:center;color:var(--muted);font-size:0.78rem">Nothing to offboard.</div>'}</div>
     </div>`;
 }
 
@@ -6962,7 +6776,7 @@ function renderPMOffboardingPage() {
 // ════════════════════════════════════════════════
 const PM_ROLES = {
   'pm-media': {
-    title: 'AJ',
+    title: 'Client Creative Fulfilment',
     icon: '🎨',
     sub: 'Paid advertising, campaign management & ad creative',
     sopModule: null,
@@ -8967,9 +8781,7 @@ function renderPMPage(pageId) {
     ? window._clientsPageData.slice(1).map(r => String(r[0]||'').trim()).filter(Boolean)
     : [...(ROSE_ACCOUNTS||[]), ...(AYESSA_ACCOUNTS||[]), ...(RACHEL_ACCOUNTS||[])];
 
-  const sopLink = cfg.sopModule
-    ? `<button onclick="switchMain('sops');setTimeout(()=>switchSub('sops-${cfg.sopModule}'),50)" style="background:none;border:1px solid var(--border2);border-radius:8px;padding:4px 12px;font-size:0.65rem;font-family:'Plus Jakarta Sans',sans-serif;color:var(--accent);cursor:pointer;margin-left:8px;">📚 View SOP</button>`
-    : '';
+  const sopLink = '';
 
   el.innerHTML = `
     <div class="pm-header">
@@ -11535,6 +11347,7 @@ function _ceoToggleSocialClient(name, add) {
 
 // ── CEO Pause / Churn / Reactivate — write to Google Sheet ────────────────────────
 async function _writeClientAction(action, name) {
+  _offUnhide(name);
   try {
     const today = new Date();
     const dd = String(today.getDate()).padStart(2,'0');
@@ -11558,7 +11371,7 @@ function _ceoPauseClient(name) {
   ROSE_ACCOUNTS   = ROSE_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
   AYESSA_ACCOUNTS  = AYESSA_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
   RACHEL_ACCOUNTS  = RACHEL_ACCOUNTS.filter(a => a.toLowerCase() !== name.toLowerCase());
-  _writeClientAction('churn', name);
+  _writeClientAction('pause', name);
   renderCEOOverview();
 }
 

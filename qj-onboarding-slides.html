@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quality Jobs — Client Onboarding</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #f2ede8;
+    --surface:  #ffffff;
+    --surface2: #faf7f4;
+    --border:   #e2dbd2;
+    --gold:     #c4922a;
+    --gold-lt:  #f5e6cc;
+    --gold-dk:  #a07018;
+    --text:     #1a1714;
+    --muted:    #8a7f74;
+    --muted2:   #b0a89e;
+    --red:      #c0392b;
+    --red-lt:   #fdf0ee;
+    --green:    #1a7a4a;
+    --green-lt: #edf7f2;
+    --blue:     #1a5fa0;
+    --blue-lt:  #edf4fc;
+  }
+
+  html, body { height: 100%; width: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; overflow: hidden; }
+
+  #deck { width: 100%; height: 100%; display: flex; flex-direction: column; }
+
+  /* Progress */
+  #progress { height: 3px; background: var(--border); flex-shrink: 0; }
+  #progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dk), var(--gold)); transition: width 0.35s ease; }
+
+  /* Slide */
+  .slide { display: none; flex: 1; overflow-y: auto; flex-direction: column; justify-content: center; padding: 2.5rem 4.5rem; }
+  .slide.active { display: flex; animation: fadein 0.3s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── Chapter break slides ── */
+  .slide.chapter { background: var(--text); color: #fff; justify-content: center; align-items: center; text-align: center; }
+  .slide.chapter .ch-eyebrow { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+  .slide.chapter h1 { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 900; letter-spacing: -0.04em; line-height: 1.1; color: #fff; }
+  .slide.chapter h1 em { color: var(--gold); font-style: normal; }
+  .slide.chapter .ch-sub { font-size: 0.9rem; color: rgba(255,255,255,0.5); margin-top: 1rem; font-family: 'DM Mono', monospace; max-width: 480px; line-height: 1.65; }
+
+  /* ── Typography ── */
+  .eyebrow { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
+  h2 { font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 1.5rem; line-height: 1.15; color: var(--text); }
+  h3 { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin: 1.2rem 0 0.5rem; font-family: 'DM Mono', monospace; }
+  p { font-size: 0.85rem; color: var(--muted); line-height: 1.7; margin-bottom: 0.9rem; font-family: 'DM Mono', monospace; }
+  p strong { color: var(--text); font-weight: 600; }
+
+  ul { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+  ul li { display: flex; gap: 0.7rem; align-items: flex-start; font-size: 0.84rem; color: var(--text); line-height: 1.55; }
+  ul li::before { content: '—'; color: var(--gold); flex-shrink: 0; font-family: 'DM Mono', monospace; font-weight: 500; }
+
+  /* ── Cards & boxes ── */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.3rem; }
+  .warn { background: var(--red-lt); border-left: 3px solid var(--red); border-radius: 0 8px 8px 0; padding: 0.7rem 1rem; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--red); line-height: 1.6; margin: 0.8rem 0; }
+  .note { background: var(--gold-lt); border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0; padding: 0.7rem 1rem; font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--gold-dk); line-height: 1.6; margin: 0.8rem 0; }
+  .quote { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.3rem; margin: 0.8rem 0; border-left: 3px solid var(--gold); }
+  .quote p { color: var(--text); font-size: 0.84rem; margin: 0; line-height: 1.65; }
+  .italic { font-style: italic; color: var(--muted2); font-size: 0.8rem; font-family: 'DM Mono', monospace; margin-bottom: 1rem; line-height: 1.6; }
+
+  /* ── Layout ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+  /* ── Step badge ── */
+  .step-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--gold-lt); border: 1px solid rgba(196,146,42,0.3); border-radius: 100px; padding: 0.3rem 0.9rem; font-family: 'DM Mono', monospace; font-size: 0.65rem; font-weight: 700; color: var(--gold-dk); letter-spacing: 0.05em; margin-bottom: 0.8rem; }
+
+  /* ── Revenue targets ── */
+  .targets { display: flex; flex-direction: column; gap: 0.5rem; margin: 0.8rem 0; }
+  .target { display: flex; align-items: center; gap: 0.75rem; font-family: 'DM Mono', monospace; font-size: 0.82rem; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.55rem 0.9rem; }
+  .target-from { color: var(--muted); }
+  .target-arrow { color: var(--gold); }
+  .target-to { color: var(--gold-dk); font-weight: 700; margin-left: auto; }
+
+  /* ── Objection boxes ── */
+  .objection { margin-bottom: 1.2rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .objection-q { font-size: 0.8rem; font-weight: 700; color: var(--text); padding: 0.8rem 1rem; background: var(--surface2); border-bottom: 1px solid var(--border); font-style: italic; }
+  .objection-a { padding: 0.8rem 1rem; font-family: 'DM Mono', monospace; font-size: 0.76rem; color: var(--muted); line-height: 1.65; }
+
+  /* ── PLAYBOOK specific styles ── */
+
+  /* Step number pill */
+  .pb-step { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--gold); color: #fff; font-weight: 800; font-size: 0.9rem; flex-shrink: 0; }
+
+  /* Fear factor cards */
+  .fear-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  .fear-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem; }
+  .fear-badge { font-family: 'DM Mono', monospace; font-size: 0.58rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); margin-bottom: 0.5rem; }
+  .fear-title { font-size: 0.9rem; font-weight: 800; color: var(--text); margin-bottom: 0.4rem; }
+  .fear-desc { font-size: 0.72rem; font-family: 'DM Mono', monospace; color: var(--muted); line-height: 1.55; }
+
+  /* Offer selection cards — interactive */
+  .offer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 1rem; }
+  .offer-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .offer-card:hover { border-color: var(--gold); background: var(--gold-lt); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(196,146,42,0.15); }
+  .offer-card.selected { border-color: var(--gold-dk); background: var(--gold-lt); box-shadow: 0 6px 20px rgba(196,146,42,0.2); }
+  .offer-card.selected::after { content: '✓'; position: absolute; top: 0.6rem; right: 0.8rem; font-size: 0.75rem; font-weight: 800; color: var(--gold-dk); }
+  .offer-icon { font-size: 1.4rem; margin-bottom: 0.4rem; }
+  .offer-title { font-size: 0.8rem; font-weight: 800; color: var(--text); margin-bottom: 0.3rem; line-height: 1.3; }
+  .offer-desc { font-size: 0.68rem; font-family: 'DM Mono', monospace; color: var(--muted); line-height: 1.5; }
+  .offer-selected-list { margin-top: 1rem; padding: 0.8rem 1rem; background: var(--gold-lt); border: 1px solid rgba(196,146,42,0.3); border-radius: 10px; display: none; }
+  .offer-selected-list.visible { display: block; }
+  .offer-selected-title { font-size: 0.65rem; font-family: 'DM Mono', monospace; font-weight: 700; color: var(--gold-dk); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+
+  /* Process ABC blocks */
+  .process-abc { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  .process-block { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; }
+  .process-letter { font-size: 1.6rem; font-weight: 900; color: var(--gold); line-height: 1; margin-bottom: 0.5rem; letter-spacing: -0.04em; }
+  .process-title { font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+  .process-desc { font-size: 0.7rem; font-family: 'DM Mono', monospace; color: var(--muted); line-height: 1.55; }
+
+  /* Friction comparison */
+  .friction-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+  .friction-old { background: #fdf5f5; border: 1px solid #e8c5c2; border-radius: 12px; padding: 1rem 1.2rem; }
+  .friction-new { background: var(--green-lt); border: 1px solid #b8deca; border-radius: 12px; padding: 1rem 1.2rem; }
+  .friction-label { font-family: 'DM Mono', monospace; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .friction-old .friction-label { color: var(--red); }
+  .friction-new .friction-label { color: var(--green); }
+  .friction-title { font-size: 0.9rem; font-weight: 800; color: var(--text); margin-bottom: 0.3rem; }
+  .friction-desc { font-size: 0.72rem; font-family: 'DM Mono', monospace; color: var(--muted); line-height: 1.55; }
+
+  /* Testing pillars */
+  .test-items { display: flex; flex-direction: column; gap: 0.75rem; }
+  .test-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1.1rem; display: flex; gap: 1rem; align-items: flex-start; }
+  .test-num { width: 28px; height: 28px; border-radius: 8px; background: var(--gold-lt); border: 1px solid rgba(196,146,42,0.3); display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--gold-dk); flex-shrink: 0; }
+  .test-label { font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .test-desc { font-size: 0.7rem; font-family: 'DM Mono', monospace; color: var(--muted); line-height: 1.5; }
+
+  /* Proof options */
+  .proof-list { display: flex; flex-direction: column; gap: 0.65rem; }
+  .proof-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1.1rem; display: flex; gap: 0.9rem; align-items: flex-start; }
+  .proof-n { font-family: 'DM Mono', monospace; font-size: 0.65rem; font-weight: 700; color: var(--gold-dk); width: 20px; flex-shrink: 0; }
+  .proof-text { font-size: 0.82rem; color: var(--text); line-height: 1.5; }
+
+  /* Stat highlight */
+  .stat-highlight { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--gold-lt); border: 1px solid rgba(196,146,42,0.3); border-radius: 8px; padding: 0.4rem 0.9rem; font-family: 'DM Mono', monospace; font-size: 0.8rem; font-weight: 700; color: var(--gold-dk); margin: 0.5rem 0; }
+
+  /* ── Nav bar ── */
+  #nav { height: 50px; background: var(--text); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; flex-shrink: 0; }
+  .brand { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: var(--gold); letter-spacing: 0.1em; opacity: 0.8; }
+  .controls { display: flex; align-items: center; gap: 0.8rem; }
+  .dots { display: flex; gap: 4px; flex-wrap: wrap; max-width: 320px; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.2); cursor: pointer; transition: all 0.2s; flex-shrink: 0; }
+  .dot.active { background: var(--gold); transform: scale(1.5); }
+  .dot.chapter-dot { background: rgba(196,146,42,0.4); }
+  .dot.chapter-dot.active { background: var(--gold); }
+  .dot:hover:not(.active) { background: rgba(255,255,255,0.5); }
+  .btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 7px; width: 30px; height: 30px; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .btn:hover { background: rgba(196,146,42,0.3); border-color: var(--gold); }
+  .btn:disabled { opacity: 0.2; cursor: default; }
+  .counter { font-family: 'DM Mono', monospace; font-size: 0.62rem; color: rgba(255,255,255,0.4); min-width: 38px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="deck">
+  <div id="progress"><div id="progress-fill"></div></div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 1 — Title                                        -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide chapter">
+    <div class="ch-eyebrow">Internal · Client Success Framework</div>
+    <h1>Client<br><em>Onboarding</em></h1>
+    <div class="ch-sub">Australian Renovation Companies<br><br>Set expectations low, and overdeliver.<br>Come as an industry expert — not a customer service rep.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 2 — 4 Goals                                      -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide">
+    <div class="eyebrow">The Objective</div>
+    <h2>4 Main Goals of the Onboarding Call</h2>
+    <div class="two-col">
+      <div>
+        <ul>
+          <li>Establish leadership and expert frame</li>
+          <li>Build the client's implementation pathway</li>
+          <li>Build a meaningful relationship</li>
+          <li>Complete all kickoff tasks (GHL, Facebook, Contract)</li>
+        </ul>
+      </div>
+      <div>
+        <h3>The Client Should Leave Thinking:</h3>
+        <ul>
+          <li>I understand the constraints in my business and see a clear path forward</li>
+          <li>I really like who I'm working with</li>
+          <li>I have full confidence these guys can help me</li>
+          <li>I know exactly what to do in the next 7 days</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 3 — Pre-Call Prep                                -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide">
+    <div class="eyebrow">Before the Call</div>
+    <h2>Pre-Call Prep</h2>
+    <p class="italic">Complete all of the following before the client joins the call.</p>
+    <div class="two-col">
+      <div>
+        <h3>Go High Level — Create Subaccount</h3>
+        <ul>
+          <li>Log into GHL and create a new subaccount for the client</li>
+          <li>Set up a new staff member inside the subaccount</li>
+          <li>Prepare the account so the client can add their card on the call</li>
+        </ul>
+        <div class="warn">Do not start any campaigns or automations until billing is confirmed on the call.</div>
+      </div>
+      <div>
+        <h3>Admin Checklist</h3>
+        <ul>
+          <li>Review onboarding form submission</li>
+          <li>Check contract was signed — if not, send reminder email</li>
+          <li>Review any notes from the sales call</li>
+          <li>Confirm payment has processed and MRR is initiated</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 4 — Introduction                                 -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide">
+    <div class="eyebrow">Opening the Call</div>
+    <h2>Introduction</h2>
+    <p class="italic">Keep it warm, confident, and brief. You're running the call.</p>
+    <div class="quote">
+      <p>"Hey [NAME], it's [YOUR NAME] from [AGENCY]. Congrats on getting started — really excited to work with you."</p>
+    </div>
+    <p style="margin:0.8rem 0 0.5rem;font-size:0.85rem;color:var(--text)">Today we'll cover three things:</p>
+    <ul>
+      <li>Get clear on your goals and what success looks like over the next 90 days</li>
+      <li>Get all the tech sorted — Facebook access, GHL, quoting software</li>
+      <li>Map out your implementation pathway so you know exactly what happens next</li>
+    </ul>
+    <div class="quote">
+      <p>"We've got about 60 minutes — let's make it count. Sound good?"</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 5 — Goals & Clarity                              -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide">
+    <div class="step-badge">Step 1</div>
+    <h2>Goals &amp; Clarity</h2>
+    <p>Pull up the client's onboarding form and review their goals together. Align on what they actually want, then give your honest assessment.</p>
+    <div class="two-col">
+      <div>
+        <h3>Realistic 90-Day Revenue Targets</h3>
+        <div class="targets">
+          <div class="target"><span class="target-from">$5k/mo</span><span class="target-arrow">→</span><span class="target-to">$15–20k/mo</span></div>
+          <div class="target"><span class="target-from">$10k/mo</span><span class="target-arrow">→</span><span class="target-to">$25–35k/mo</span></div>
+          <div class="target"><span class="target-from">$20k/mo</span><span class="target-arrow">→</span><span class="target-to">$40–60k/mo</span></div>
+        </div>
+        <div class="warn">If their goal is unrealistic, say so now — don't let it become a retention problem later.</div>
+      </div>
+      <div>
+        <h3>Key Questions to Ask</h3>
+        <ul>
+          <li>What does the next 90 days look like if this works?</li>
+          <li>Are you looking to grow your current business or set up a new company structure?</li>
+          <li>What's your current lead volume, and where are the biggest drop-offs?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 6 — GHL Billing                                  -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide">
+    <div class="step-badge">Step 2</div>
+    <h2>Go High Level — Add Billing</h2>
+    <p>Walk the client through adding their card inside the GHL subaccount to cover usage costs (calls, SMS, etc.).</p>
+    <ul style="margin-top:0.5rem">
+      <li>Share your screen and open their GHL subaccount</li>
+      <li>Navigate to Billing and walk them through adding their card</li>
+      <li>Confirm the card is saved before moving on</li>
+    </ul>
+    <div class="warn">Usage billing is separate from their monthly retainer. Make this clear to avoid confusion later.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 7 — Facebook Access                              -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide">
+    <div class="step-badge">Step 3</div>
+    <h2>Facebook Access</h2>
+    <p>We need access to their Facebook Business Portfolio, Facebook Page, and Ad Account to run campaigns.</p>
+    <div class="two-col">
+      <div>
+        <h3>If They Have a Facebook Page</h3>
+        <ul>
+          <li>Ask them to add your agency as a Partner inside Facebook Business Manager</li>
+          <li>Confirm they have an Ad Account set up — if not, create one together on the call</li>
+          <li>Make sure a payment method is added inside the Ad Account</li>
+          <li>Verify the Business Portfolio and Page are correctly connected</li>
+        </ul>
+      </div>
+      <div>
+        <h3>If They Don't Have a Facebook Page</h3>
+        <ul>
+          <li>Attempt to create one with them on the call</li>
+          <li>If not possible, flag internally — we may need to create one using a warmed-up agency account</li>
+        </ul>
+        <div class="warn" style="margin-top:1rem">Do not launch ads until Facebook access and payment method are fully confirmed.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 8 — Offer Creation & Strategy                    -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide">
+    <div class="step-badge">Step 4</div>
+    <h2>Offer Creation &amp; Strategy</h2>
+    <p>The offer is the most important part of the campaign. Work with the client to build something compelling and specific to their business.</p>
+    <div class="two-col">
+      <div>
+        <h3>Strong Offer Principles</h3>
+        <ul>
+          <li>Lead with a specific outcome, not just the service (e.g. 'Kitchen renovated in 4 weeks, guaranteed')</li>
+          <li>Highlight what makes them different from other local renovation companies</li>
+          <li>Use a risk-reversal element where possible</li>
+        </ul>
+        <h3>Selling Points to Extract</h3>
+        <ul>
+          <li>Do they have a showroom? (Huge trust builder — use it)</li>
+          <li>Years of experience or number of completed projects</li>
+          <li>Specific trades licensed in-house vs. subcontracted</li>
+          <li>Awards, reviews, or press mentions</li>
+          <li>Any financing or payment plans available</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Offer Examples</h3>
+        <div class="quote" style="margin-bottom:0.7rem"><p>"Guaranteed to complete your kitchen renovation in 4 weeks — or we refund the difference"</p></div>
+        <div class="quote" style="margin-bottom:0.7rem"><p>"Free in-home design consult + 3D render before you commit to anything"</p></div>
+        <div class="quote"><p>"Fixed price guaranteed — no surprise costs, ever"</p></div>
+        <div class="warn" style="margin-top:0.8rem">If the client insists on a weak offer, document it and make clear it will affect performance. Flag internally.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 9 — Meta Ads Playbook (embedded, scrollable)     -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide" style="padding:0;overflow:hidden">
+    <iframe
+      src="https://drive.google.com/file/d/1LDMwmL7aYWpdesgY5XJHhOdypn2sLBmp/preview"
+      style="width:100%;flex:1;border:none;display:block;height:100%"
+      allow="autoplay"
+      title="Meta Ads Playbook for Renovators">
+    </iframe>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 14 — Quoting Software                            -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide">
+    <div class="step-badge">Step 5</div>
+    <h2>Quoting Software</h2>
+    <p class="italic">Sell them hard on the quoting software — this is a key differentiator and retention tool.</p>
+    <div class="quote">
+      <p>"One of the things we give every client access to is our quoting software. It lets you send professional, branded quotes in minutes, track when clients open them, and follow up automatically. Most of our renovation clients say it saves them hours every week and helps them close more jobs."</p>
+    </div>
+    <div class="quote" style="margin-top:0.75rem">
+      <p>"We're going to give you full free access for the first 30 days so you can see the value for yourself. After that, it's [PRICE] — but once you've used it, you won't want to go back."</p>
+    </div>
+    <ul style="margin-top:0.5rem">
+      <li>Walk them through the software on the call (screen share)</li>
+      <li>Show them how to create a quote, send it, and track it</li>
+      <li>Set them up with login credentials before the call ends</li>
+    </ul>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 15 — Contract & Payment                          -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide">
+    <div class="step-badge">Step 6</div>
+    <h2>Contract &amp; Payment Confirmation</h2>
+    <div class="warn" style="margin-bottom:1.2rem">Do not proceed if the contract is not signed or payment has not been initiated.</div>
+    <ul>
+      <li>Share your screen and confirm the contract has been signed</li>
+      <li>Confirm the first payment has processed and MRR is active</li>
+      <li>If using a guarantee, set hard expectations now — be explicit about what triggers it and what doesn't</li>
+    </ul>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 16 — Implementation Pathway                      -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide">
+    <div class="step-badge">Step 7</div>
+    <h2>Implementation Pathway &amp; Next Steps</h2>
+    <p class="italic">Close the call with a clear, written action plan. The client should leave knowing exactly what happens next.</p>
+    <div class="two-col">
+      <div>
+        <h3>Their Action Items (Before Launch Call)</h3>
+        <ul>
+          <li>Add card to GHL subaccount</li>
+          <li>Complete Facebook access / Business Manager setup</li>
+          <li>Confirm offer details and sign off</li>
+          <li>Log into quoting software and create a test quote</li>
+          <li>Send through photos, videos, or before/afters for ad creative</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Our Action Items</h3>
+        <ul>
+          <li>Build out GHL pipeline and automations</li>
+          <li>Set up ad account and campaign structure</li>
+          <li>Draft ad creative based on agreed offer</li>
+          <li>Teach appt setters their company</li>
+          <li>Send implementation pathway to client via email</li>
+        </ul>
+      </div>
+    </div>
+    <div class="quote">
+      <p>"Between now and our launch call, it might seem quiet on our end — that's because we're heads-down building everything out. If you ever want a status update, just shoot me a message and I'll get back to you within 24 hours on business days."</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 17 — Book Launch Call                            -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide">
+    <div class="step-badge">Step 8</div>
+    <h2>Book the Launch Call</h2>
+    <p>Goal is to launch within 7 days. Book the launch call before the client hangs up.</p>
+    <div class="quote">
+      <p>"The launch call is about 40 minutes — I'll walk you through everything from the moment someone sees your ad to the moment they call your office. We'll review the creative, confirm everything's connected, and hit go. What works for you — [DAY] or [DAY]?"</p>
+    </div>
+    <h3 style="margin-top:1.2rem">After the Call</h3>
+    <ul>
+      <li>Book launch call on calendar</li>
+      <li>Send implementation pathway and action items via email</li>
+      <li>Update CRM / job tracker with call notes</li>
+      <li>Trigger internal team to begin build-out</li>
+      <li>Confirm GHL subaccount and staff member are correctly set up</li>
+    </ul>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 18 — Objection Handling                          -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide">
+    <div class="eyebrow">Handling Pushback</div>
+    <h2>Objection Handling</h2>
+    <div class="objection">
+      <div class="objection-q">"We've tried Facebook ads before and they didn't work"</div>
+      <div class="objection-a">"That's actually one of the most common things we hear — and it usually comes down to the offer, the targeting, or not having someone managing and optimising the campaign properly. We've run hundreds of campaigns for renovation companies specifically, so we know what works in this market. Let's get the setup right this time."</div>
+    </div>
+    <div class="objection">
+      <div class="objection-q">"Can I use my own quoting software?"</div>
+      <div class="objection-a">"Absolutely — but we'd love you to try ours free for 30 days before you decide. A lot of clients switch after the first week. If you still prefer yours after 30 days, no problem at all."</div>
+    </div>
+    <div class="objection">
+      <div class="objection-q">"I'm not sure about the offer — I don't want to discount my work"</div>
+      <div class="objection-a">"Totally understand. The offer isn't about discounting — it's about reducing the perceived risk for someone who doesn't know you yet. A strong offer gets more people on the phone, and then your quality does the selling. We're not trying to attract bargain hunters — we're just lowering the barrier to the first conversation."</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- Nav                                                    -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div id="nav">
+    <div class="brand">QUALITY JOBS · ONBOARDING FRAMEWORK</div>
+    <div class="controls">
+      <button class="btn" id="btn-prev" onclick="prev()" disabled>‹</button>
+      <div class="dots" id="dots"></div>
+      <button class="btn" id="btn-next" onclick="next()">›</button>
+      <div class="counter" id="counter"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const TOTAL  = slides.length;
+  let cur = 0;
+
+  const dotsEl    = document.getElementById('dots');
+  const counterEl = document.getElementById('counter');
+  const fillEl    = document.getElementById('progress-fill');
+  const prevBtn   = document.getElementById('btn-prev');
+  const nextBtn   = document.getElementById('btn-next');
+
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '') + (slides[i].classList.contains('chapter') ? ' chapter-dot' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    slides[cur].classList.remove('active');
+    dotsEl.children[cur].classList.remove('active');
+    cur = n;
+    slides[cur].classList.add('active');
+    dotsEl.children[cur].classList.add('active');
+    counterEl.textContent = (cur + 1) + ' / ' + TOTAL;
+    fillEl.style.width = ((cur + 1) / TOTAL * 100) + '%';
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === TOTAL - 1;
+  }
+
+  function next() { if (cur < TOTAL - 1) goTo(cur + 1); }
+  function prev() { if (cur > 0) goTo(cur - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')  { e.preventDefault(); prev(); }
+  });
+
+  goTo(0);
+</script>
+</body>
+</html>
