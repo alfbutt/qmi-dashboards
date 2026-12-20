@@ -35,7 +35,15 @@ body{display:flex;flex-direction:column;min-height:100dvh}
 /* ── TABS ── */
 .tab-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--border)}
 .tab-btn{padding:11px 10px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--border);background:var(--bg3);color:var(--muted);cursor:pointer;font-family:inherit;transition:all 0.15s;text-align:center;min-width:0}
-@media(min-width:700px){.tab-bar{grid-template-columns:repeat(4,1fr)}}
+#tab-calendar{grid-column:1/-1}
+@media(min-width:700px){.tab-bar{grid-template-columns:repeat(5,1fr)}#tab-calendar{grid-column:auto}}
+.cal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.cal-month{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer}
+.cal-month.sel{border-color:var(--gold)}
+.cal-month.empty{opacity:0.45}
+.cal-head{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px}
+.cal-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:2px 0}
+.cal-row b{color:var(--text)}
 .tab-btn:hover{color:var(--text);background:var(--card2)}
 .tab-btn.active{background:var(--goldDim);color:var(--gold);border-color:rgba(214,165,32,0.4)}
 
@@ -207,14 +215,17 @@ body{display:flex;flex-direction:column;min-height:100dvh}
 </div>
 
 <div class="tab-bar">
-  <button class="tab-btn active" id="tab-analytics" onclick="switchTab('analytics')">📊 Analytics</button>
+  <button class="tab-btn active" id="tab-calendar" onclick="switchTab('calendar')">🗓️ Calendar</button>
+  <button class="tab-btn" id="tab-analytics" onclick="switchTab('analytics')">📊 Analytics</button>
   <button class="tab-btn" id="tab-leads" onclick="switchTab('leads')">📋 Leads <span id="tab-leads-cnt"></span></button>
   <button class="tab-btn" id="tab-setter" onclick="switchTab('setter')">📞 Setter Commission</button>
   <button class="tab-btn" id="tab-closer" onclick="switchTab('closer')">🤝 Closer Commission</button>
 </div>
 
 <!-- ANALYTICS TAB -->
-<div class="tab-panel active" id="panel-analytics">
+<div class="tab-panel active" id="panel-calendar"><div class="analytics-wrap" id="cal-content"><div class="loading-state"><div class="spinner"></div><span>Loading…</span></div></div></div>
+
+<div class="tab-panel" id="panel-analytics">
   <div class="analytics-wrap" id="analytics-content">
     <div class="loading-state"><div class="spinner"></div><span>Loading…</span></div>
   </div>
@@ -274,6 +285,116 @@ function splitCash(l) {
 }
 const money = v => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-AU', { maximumFractionDigits: 0 });
 
+// ── Closer backend: 8% of the monthly fee in months 2 and 3, if the client stays ──
+const BACKEND_RATE = 0.08;
+let showBackend = localStorage.getItem('ct_backend') === '1';
+let leftClients = {};   // rowIndex -> 1 (left before month 2) or 2 (left before month 3)
+try { leftClients = JSON.parse(localStorage.getItem('ct_left') || '{}'); } catch(e) {}
+function toggleBackend() {
+  showBackend = !showBackend; localStorage.setItem('ct_backend', showBackend ? '1' : '0');
+  renderCommissions(); renderCalendar();
+}
+function setLeft(rowIndex, v) {
+  if (v) leftClients[rowIndex] = Number(v); else delete leftClients[rowIndex];
+  localStorage.setItem('ct_left', JSON.stringify(leftClients));
+  renderCommissions(); renderCalendar();
+}
+const backendButton = () => `<button class="tab-btn per-btn${showBackend?' active':''}" onclick="toggleBackend()">${showBackend?'✓ ':''}Closer backend: 8% in months 2 and 3</button>`;
+
+function closedDeals() {
+  return allLeads
+    .filter(l => !duplicates[l.rowIndex] && l.closed.toUpperCase().startsWith('Y'))
+    .map(l => {
+      const left = leftClients[l.rowIndex] || 0, fee = (l.mrr || 0) * BACKEND_RATE;
+      return { rowIndex: l.rowIndex, name: l.name, left,
+        date: cashDates[l.rowIndex] ? new Date(cashDates[l.rowIndex]) : l.appDate,
+        contracted: l.contracted || 0, mrr: l.mrr || 0,
+        m2: left === 1 ? 0 : fee, m3: left ? 0 : fee, ...splitCash(l) };
+    });
+}
+
+// ── Calendar ──
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+let calYear = new Date().getFullYear() === 2027 ? 2027 : 2026;
+let calMonth = new Date().getMonth();
+let calSpend = null;    // { 'YYYY-MM': ad spend }
+function setCalYear(y) { calYear = y; renderCalendar(); }
+function setCalMonth(m) { calMonth = m; renderCalendar(); }
+
+async function loadCalendarSpend(account, token) {
+  const url = `https://graph.facebook.com/${FB_API_VER}/${account}/insights?fields=spend`
+    + `&time_range={"since":"2026-01-01","until":"${new Date().toISOString().split('T')[0]}"}`
+    + `&time_increment=monthly&limit=100&level=account&access_token=${token}`;
+  try {
+    const j = await fetch(url).then(r=>r.json());
+    if (!j.data) return;
+    calSpend = {};
+    j.data.forEach(r => calSpend[r.date_start.slice(0,7)] = Number(r.spend) || 0);
+    renderCalendar();
+  } catch(e) {}
+}
+
+function calendarMonth(deals, y, m) {
+  const same = d => d.date && d.date.getFullYear() === y && d.date.getMonth() === m;
+  const mine = deals.filter(same);
+  const sum = k => mine.reduce((t,d) => t + d[k], 0);
+  // backend falling due this month comes from clients signed one or two months earlier
+  const gap = d => d.date ? (y - d.date.getFullYear())*12 + m - d.date.getMonth() : -1;
+  const backend = deals.reduce((t,d) => t + (gap(d) === 1 ? d.m2 : gap(d) === 2 ? d.m3 : 0), 0);
+  const now = new Date();
+  const future = y > now.getFullYear() || (y === now.getFullYear() && m > now.getMonth());
+  const spend = calSpend && !future ? (calSpend[`${y}-${String(m+1).padStart(2,'0')}`] || 0) : null;
+  return { mine, count: mine.length, cash: sum('cash'), contracted: sum('contracted'), mrr: sum('mrr'),
+    setter: sum('setter'), closer: sum('closer'), company: sum('company'), backend, spend,
+    net: spend === null ? null : sum('company') - spend };
+}
+
+function renderCalendar() {
+  const el = document.getElementById('cal-content');
+  if (!el || !allLeads.length) return;
+  const deals = closedDeals();
+  const months = MONTHS.map((_, m) => calendarMonth(deals, calYear, m));
+  const total = k => months.reduce((t,x) => t + (x[k] || 0), 0);
+  const show = v => v === null ? '—' : money(v);
+  const row = (label, value, colour) => `<div class="cal-row"><span>${label}</span><b${colour?` style="color:${colour}"`:''}>${value}</b></div>`;
+  const netColour = v => v === null ? '' : v < 0 ? 'var(--red)' : 'var(--green)';
+  const body = (x, net, spend) =>
+      row('Upfront cash', money(x.cash))
+    + row('Contracted value', money(x.contracted), 'var(--blue)')
+    + row('Monthly fees added', money(x.mrr))
+    + row('Ad spend', show(spend))
+    + row('Setter 7%', money(x.setter), 'var(--purple)')
+    + row('Closer 12%', money(x.closer), 'var(--amber)')
+    + (showBackend ? row('Closer backend (if they stay)', money(x.backend), 'var(--amber)') : '')
+    + row('Company after commissions', money(x.company))
+    + row('Left after ad spend', show(net), netColour(net));
+  const known = months.filter(x => x.spend !== null);
+  const yearSpend = known.length ? total('spend') : null;
+  const year = { cash: total('cash'), contracted: total('contracted'), mrr: total('mrr'), setter: total('setter'),
+    closer: total('closer'), company: total('company'), backend: total('backend') };
+  const picked = months[calMonth];
+  el.innerHTML = `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      ${[2026,2027].map(y => `<button class="tab-btn per-btn${calYear===y?' active':''}" onclick="setCalYear(${y})">${y}</button>`).join('')}
+      ${backendButton()}
+    </div>
+    ${calSpend ? '' : '<div class="a-metric-sub">Ad spend shows once Facebook is connected (Analytics tab).</div>'}
+    <div class="cal-month" style="cursor:default">
+      <div class="cal-head"><span>${calYear} total</span><span>${total('count')} clients</span></div>
+      ${body(year, yearSpend === null ? null : year.company - yearSpend, yearSpend)}
+    </div>
+    <div class="cal-grid">${months.map((x,m) => `
+      <div class="cal-month${m===calMonth?' sel':''}${x.count||x.backend&&showBackend||x.spend?'':' empty'}" onclick="setCalMonth(${m})">
+        <div class="cal-head"><span>${MONTHS[m]}</span><span>${x.count} client${x.count===1?'':'s'}</span></div>
+        ${body(x, x.net, x.spend)}
+      </div>`).join('')}
+    </div>
+    <div class="cal-month" style="cursor:default">
+      <div class="cal-head"><span>Clients signed in ${MONTHS[calMonth]} ${calYear}</span></div>
+      ${picked.mine.map(d => row(d.name, `${money(d.cash)} upfront · ${money(d.contracted)} contracted`)).join('') || '<div class="cal-row">None</div>'}
+    </div>`;
+}
+
 let commPeriod = 'month';
 const COMM_PERIODS = [['month','This month'],['last','Last month'],['90','Last 90 days'],['all','All time']];
 function setCommPeriod(p) { commPeriod = p; renderCommissions(); }
@@ -286,9 +407,7 @@ function inCommPeriod(d) {
   return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth();
 }
 function renderCommissions() {
-  const deals = allLeads
-    .filter(l => !duplicates[l.rowIndex] && l.closed.toUpperCase().startsWith('Y'))
-    .map(l => ({ name: l.name, date: cashDates[l.rowIndex] ? new Date(cashDates[l.rowIndex]) : l.appDate, ...splitCash(l) }))
+  const deals = closedDeals()
     .filter(d => inCommPeriod(d.date))
     .sort((a,b) => (b.date||0) - (a.date||0));
   const sum = k => deals.reduce((t,d) => t + d[k], 0);
@@ -303,25 +422,30 @@ function renderCommissions() {
     const other = role === 'setter' ? 'closer' : 'setter';
     const cell = (v, colour, bold) => `<td style="color:${colour};font-weight:${bold?800:400}">${money(v)}</td>`;
     const colour = { setter: 'var(--purple)', closer: 'var(--amber)' };
+    const backend = role === 'closer' && showBackend;
+    const owed = sum('m2') + sum('m3');
     el.innerHTML = `
       <div style="display:flex;gap:6px;flex-wrap:wrap">${COMM_PERIODS.map(([k,n]) =>
-        `<button class="tab-btn per-btn${commPeriod===k?' active':''}" onclick="setCommPeriod('${k}')">${n}</button>`).join('')}</div>
+        `<button class="tab-btn per-btn${commPeriod===k?' active':''}" onclick="setCommPeriod('${k}')">${n}</button>`).join('')}${role==='closer'?backendButton():''}</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
         ${tiles[role]()}
+        ${tile('Contracted value ' + (role==='setter'?'you set up':'you closed'), sum('contracted'), 'var(--blue)', '🏆 from ' + deals.length + ' client' + (deals.length===1?'':'s'))}
+        ${backend ? tile('Backend if they stay', owed, 'var(--amber)', '8% of monthly fees, months 2 and 3') : ''}
+        ${backend ? tile('Total potential', sum('closer') + owed, 'var(--amber)', 'upfront 12% plus backend') : ''}
         ${tiles[other]()}
         ${tile('Left for the company', sum('company'), 'var(--green)', 'after both commissions, before ad spend')}
         ${tile('Upfront cash collected', sum('cash'), 'var(--text)', deals.length + ' closed deal' + (deals.length===1?'':'s'))}
       </div>
       <div style="overflow-x:auto"><table class="a-table" style="width:100%">
-        <thead><tr><th style="text-align:left">Client</th><th>Cash date</th><th>Upfront cash</th><th>${role==='setter'?'Setter':'Closer'}</th><th>${other==='setter'?'Setter':'Closer'}</th><th>Company</th></tr></thead>
-        <tbody>${deals.map(d => `<tr><td style="text-align:left">${d.name}</td><td>${fmtDate(d.date)||'—'}</td>${cell(d.cash,'var(--text)')}${cell(d[role],colour[role],true)}${cell(d[other],colour[other])}${cell(d.company,'var(--green)')}</tr>`).join('')
-          || '<tr><td colspan="6" style="text-align:center">No closed deals in this period</td></tr>'}</tbody>
+        <thead><tr><th style="text-align:left">Client</th><th>Cash date</th><th>Upfront cash</th><th>Contracted</th><th>${role==='setter'?'Setter':'Closer'}</th><th>${other==='setter'?'Setter':'Closer'}</th><th>Company</th>${backend?'<th>Month 2</th><th>Month 3</th><th>Still a client?</th>':''}</tr></thead>
+        <tbody>${deals.map(d => `<tr><td style="text-align:left">${d.name}</td><td>${fmtDate(d.date)||'—'}</td>${cell(d.cash,'var(--text)')}${cell(d.contracted,'var(--blue)')}${cell(d[role],colour[role],true)}${cell(d[other],colour[other])}${cell(d.company,'var(--green)')}${backend ? `${cell(d.m2,'var(--amber)')}${cell(d.m3,'var(--amber)')}<td><select onchange="setLeft(${d.rowIndex},this.value)">${[['','Still a client'],['1','Left in month 1'],['2','Left in month 2']].map(([v,n])=>`<option value="${v}"${String(d.left||'')===v?' selected':''}>${n}</option>`).join('')}</select></td>` : ''}</tr>`).join('')
+          || '<tr><td colspan="10" style="text-align:center">No closed deals in this period</td></tr>'}</tbody>
       </table></div>`;
   }
 }
 
 // ── Tab switching ─────────────────────────────────────────────────────────────
-let activeTab = localStorage.getItem('ct_active_tab') || 'analytics';
+let activeTab = 'calendar';
 function switchTab(tab) {
   activeTab = tab;
   localStorage.setItem('ct_active_tab', tab);
@@ -545,6 +669,7 @@ async function loadFBData() {
       fetchFBMonthly(account, token),
     ]);
     fbCache = {fb30, fb60, fb90, fbMonthly};
+    loadCalendarSpend(account, token);
     renderAnalytics();
   } catch(err) {
     fbCache = { error: err.message };
@@ -632,6 +757,7 @@ function disconnectFB() {
 // ── Analytics rendering ───────────────────────────────────────────────────────
 function renderAnalytics() {
   renderCommissions();
+  renderCalendar();
   const el      = document.getElementById('analytics-content');
   const token   = localStorage.getItem('qj_fb_token');
   const account = localStorage.getItem('qj_fb_account');
