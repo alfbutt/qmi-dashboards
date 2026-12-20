@@ -87,7 +87,7 @@
       }
       for (const [k, v] of Object.entries(remote)) {
         if (k in upload || mine[k] === v) continue;
-        if (k in mine) sessionStorage.setItem('qjstore_old_' + k, mine[k]);
+        if (k in mine) localStorage.setItem('qjstore_old_' + k, mine[k]);
         localStorage.setItem(k, v);                                         // newer in Drive
         changed++;
       }
