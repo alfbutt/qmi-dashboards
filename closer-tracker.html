@@ -34,7 +34,8 @@ body{display:flex;flex-direction:column;min-height:100dvh}
 
 /* ── TABS ── */
 .tab-bar{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 14px;background:var(--bg2);border-bottom:1px solid var(--border)}
-.tab-btn{padding:11px 10px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--border);background:var(--bg3);color:var(--muted);cursor:pointer;font-family:inherit;transition:all 0.15s;white-space:nowrap;text-align:center}
+.tab-btn{padding:11px 10px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--border);background:var(--bg3);color:var(--muted);cursor:pointer;font-family:inherit;transition:all 0.15s;text-align:center;min-width:0}
+@media(min-width:700px){.tab-bar{grid-template-columns:repeat(4,1fr)}}
 .tab-btn:hover{color:var(--text);background:var(--card2)}
 .tab-btn.active{background:var(--goldDim);color:var(--gold);border-color:rgba(214,165,32,0.4)}
 
@@ -208,6 +209,8 @@ body{display:flex;flex-direction:column;min-height:100dvh}
 <div class="tab-bar">
   <button class="tab-btn active" id="tab-analytics" onclick="switchTab('analytics')">📊 Analytics</button>
   <button class="tab-btn" id="tab-leads" onclick="switchTab('leads')">📋 Leads <span id="tab-leads-cnt"></span></button>
+  <button class="tab-btn" id="tab-setter" onclick="switchTab('setter')">📞 Setter Commission</button>
+  <button class="tab-btn" id="tab-closer" onclick="switchTab('closer')">🤝 Closer Commission</button>
 </div>
 
 <!-- ANALYTICS TAB -->
@@ -218,6 +221,10 @@ body{display:flex;flex-direction:column;min-height:100dvh}
 </div>
 
 <!-- FB CONNECT PANEL (always rendered at top of analytics-wrap, managed by renderFBConnectPanel) -->
+
+<!-- COMMISSION TABS -->
+<div class="tab-panel" id="panel-setter"><div class="analytics-wrap" id="comm-setter"></div></div>
+<div class="tab-panel" id="panel-closer"><div class="analytics-wrap" id="comm-closer"></div></div>
 
 <!-- LEADS TAB -->
 <div class="tab-panel" id="panel-leads">
@@ -255,12 +262,70 @@ let cashDates = {};
 try { const s=localStorage.getItem('ct_cashdates'); if(s) cashDates=JSON.parse(s); } catch(e){}
 function saveCashDates(){try{localStorage.setItem('ct_cashdates',JSON.stringify(cashDates));}catch(e){}}
 
+// ── Commission rates (share of upfront cash) ─────────────────────────────────
+const SETTER_RATE = 0.07;
+const CLOSER_RATE = 0.12;
+// A setter amount typed on the lead beats the 7% default
+function splitCash(l) {
+  const cash   = l.cash || 0;
+  const setter = l.comm > 0 ? l.comm : cash * SETTER_RATE;
+  const closer = cash * CLOSER_RATE;
+  return { cash, setter, closer, company: cash - setter - closer };
+}
+const money = v => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-AU', { maximumFractionDigits: 0 });
+
+let commPeriod = 'month';
+const COMM_PERIODS = [['month','This month'],['last','Last month'],['90','Last 90 days'],['all','All time']];
+function setCommPeriod(p) { commPeriod = p; renderCommissions(); }
+function inCommPeriod(d) {
+  if (commPeriod === 'all') return true;
+  if (!d || isNaN(d)) return false;
+  const now = new Date();
+  if (commPeriod === '90') return d >= new Date(now - 90*86400000);
+  const m = new Date(now.getFullYear(), now.getMonth() - (commPeriod === 'last' ? 1 : 0), 1);
+  return d.getFullYear() === m.getFullYear() && d.getMonth() === m.getMonth();
+}
+function renderCommissions() {
+  const deals = allLeads
+    .filter(l => !duplicates[l.rowIndex] && l.closed.toUpperCase().startsWith('Y'))
+    .map(l => ({ name: l.name, date: cashDates[l.rowIndex] ? new Date(cashDates[l.rowIndex]) : l.appDate, ...splitCash(l) }))
+    .filter(d => inCommPeriod(d.date))
+    .sort((a,b) => (b.date||0) - (a.date||0));
+  const sum = k => deals.reduce((t,d) => t + d[k], 0);
+  const tile = (label, value, colour, sub) => `<div class="a-metric"><div class="a-metric-lbl">${label}</div><div class="a-metric-val" style="color:${colour}">${money(value)}</div><div class="a-metric-sub">${sub}</div></div>`;
+  const tiles = {
+    setter:  () => tile('Setter earns', sum('setter'), 'var(--purple)', '7% of upfront cash'),
+    closer:  () => tile('Closer earns', sum('closer'), 'var(--amber)', '12% of upfront cash'),
+  };
+  for (const role of ['setter','closer']) {
+    const el = document.getElementById('comm-' + role);
+    if (!el) continue;
+    const other = role === 'setter' ? 'closer' : 'setter';
+    const cell = (v, colour, bold) => `<td style="color:${colour};font-weight:${bold?800:400}">${money(v)}</td>`;
+    const colour = { setter: 'var(--purple)', closer: 'var(--amber)' };
+    el.innerHTML = `
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${COMM_PERIODS.map(([k,n]) =>
+        `<button class="tab-btn per-btn${commPeriod===k?' active':''}" onclick="setCommPeriod('${k}')">${n}</button>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
+        ${tiles[role]()}
+        ${tiles[other]()}
+        ${tile('Left for the company', sum('company'), 'var(--green)', 'after both commissions, before ad spend')}
+        ${tile('Upfront cash collected', sum('cash'), 'var(--text)', deals.length + ' closed deal' + (deals.length===1?'':'s'))}
+      </div>
+      <div style="overflow-x:auto"><table class="a-table" style="width:100%">
+        <thead><tr><th style="text-align:left">Client</th><th>Cash date</th><th>Upfront cash</th><th>${role==='setter'?'Setter':'Closer'}</th><th>${other==='setter'?'Setter':'Closer'}</th><th>Company</th></tr></thead>
+        <tbody>${deals.map(d => `<tr><td style="text-align:left">${d.name}</td><td>${fmtDate(d.date)||'—'}</td>${cell(d.cash,'var(--text)')}${cell(d[role],colour[role],true)}${cell(d[other],colour[other])}${cell(d.company,'var(--green)')}</tr>`).join('')
+          || '<tr><td colspan="6" style="text-align:center">No closed deals in this period</td></tr>'}</tbody>
+      </table></div>`;
+  }
+}
+
 // ── Tab switching ─────────────────────────────────────────────────────────────
 let activeTab = localStorage.getItem('ct_active_tab') || 'analytics';
 function switchTab(tab) {
   activeTab = tab;
   localStorage.setItem('ct_active_tab', tab);
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.id === 'tab-'+tab));
+  document.querySelectorAll('.tab-btn:not(.per-btn)').forEach(b => b.classList.toggle('active', b.id === 'tab-'+tab));
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-'+tab));
 }
 switchTab(activeTab);
@@ -317,7 +382,7 @@ function leadsToAppts() {
       mrr:       l.mrr     || 0,
       upfront:   l.cash    || 0,
       contracted:l.contracted || 0,
-      comm:      l.comm > 0 ? l.comm : (l.cash * 0.07) || 0,
+      comm:      l.comm > 0 ? l.comm : (l.cash * SETTER_RATE) || 0,
       isAds:     /ad|fb|facebook|meta|paid/i.test(l.source),
       source:    l.source,
       name:      l.name,
@@ -351,7 +416,7 @@ function cashMetrics(days) {
   const cash       = filtered.reduce((s,l)=>s+(l.cash||0),0);
   const contracted = filtered.reduce((s,l)=>s+(l.contracted||0),0);
   const mrr        = filtered.reduce((s,l)=>s+(l.mrr||0),0);
-  const comm       = filtered.reduce((s,l)=>s+(l.comm>0?l.comm:(l.cash*0.07)||0),0);
+  const comm       = filtered.reduce((s,l)=>s+(l.comm>0?l.comm:(l.cash*SETTER_RATE)||0),0);
   return { cash, contracted, mrr, comm, count: filtered.length };
 }
 
@@ -566,6 +631,7 @@ function disconnectFB() {
 
 // ── Analytics rendering ───────────────────────────────────────────────────────
 function renderAnalytics() {
+  renderCommissions();
   const el      = document.getElementById('analytics-content');
   const token   = localStorage.getItem('qj_fb_token');
   const account = localStorage.getItem('qj_fb_account');
@@ -940,7 +1006,8 @@ function renderLeads(leads) {
     if(l.cash)       revPills+=`<span class="pill uf">${fmtMoney(l.cash)} UF Cash</span>`;
     if(l.contracted) revPills+=`<span class="pill appt2">${fmtMoney(l.contracted)} contracted</span>`;
     const commShow = l.comm>0 ? l.comm : (l.cash>0 ? l.cash*0.07 : 0);
-    if(commShow>0)   revPills+=`<span class="pill" style="background:var(--purpleDim);color:var(--purple);border-color:rgba(167,139,250,0.25)">${fmtMoney(commShow)} comm</span>`;
+    if(commShow>0)   revPills+=`<span class="pill" style="background:var(--purpleDim);color:var(--purple);border-color:rgba(167,139,250,0.25)">${money(commShow)} setter</span>`;
+    revPills+=closerPills(l);
     if(l.appt2==='Y')revPills+=`<span class="pill appt2">2nd Appt</span>`;
     const showActY=`<button class="act-btn${l.show==='Y'?' active-y':''}" onclick="setVal(event,${l.rowIndex},8,'Y','show','Y')">✓ Showed</button>`;
     const showActN=`<button class="act-btn${l.show==='N'?' active-n':''}" onclick="setVal(event,${l.rowIndex},8,'N','show','N')">✗ No Show</button>`;
@@ -1000,6 +1067,12 @@ function renderLeads(leads) {
       </div>
     </div>`;
   }).join('');
+}
+
+function closerPills(l) {
+  if (!l.cash || !l.closed.toUpperCase().startsWith('Y')) return '';
+  const c = splitCash(l);
+  return `<span class="pill appt2">${money(c.closer)} closer</span><span class="pill show-y">${money(c.company)} company</span>`;
 }
 
 function toggleCard(rowIndex) {
@@ -1079,7 +1152,8 @@ function updateCardDisplay(rowIndex, lead) {
   if(lead.cash)      revPills+=`<span class="pill uf">${fmtMoney(lead.cash)} UF Cash</span>`;
   if(lead.contracted)revPills+=`<span class="pill appt2">${fmtMoney(lead.contracted)} contracted</span>`;
   const commDisp = lead.comm>0?lead.comm:(lead.cash>0?lead.cash*0.07:0);
-  if(commDisp>0) revPills+=`<span class="pill" style="background:var(--purpleDim);color:var(--purple);border-color:rgba(167,139,250,0.25)">${fmtMoney(commDisp)} comm</span>`;
+  if(commDisp>0) revPills+=`<span class="pill" style="background:var(--purpleDim);color:var(--purple);border-color:rgba(167,139,250,0.25)">${money(commDisp)} setter</span>`;
+  revPills+=closerPills(lead);
   sr.innerHTML=showPill+qualPill+closedPill+revPills;
   card.querySelectorAll('.act-btn').forEach(b=>{
     const oc=b.getAttribute('onclick')||'';
