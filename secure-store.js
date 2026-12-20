@@ -138,7 +138,7 @@
     document.addEventListener('visibilitychange', sync);
     if (localStorage.getItem(PASS)) return connect();
     status('Connect private storage', '#b45309');
-    if (seen()) ask(); // this browser is already set up, so ask straight away
+    ask(); // open the password box straight away
   }
   window.addEventListener('load', () => setTimeout(start, 1500));
 })();
