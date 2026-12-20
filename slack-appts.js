@@ -31,16 +31,32 @@
     const seen = new Set(), list = [];
     for (const m of messages) {
       const text = String(m.text || '');
-      if (!/has booked an appointment/i.test(text) || auDay(new Date(m.ts * 1000)) !== today) continue;
-      const client = text.split('\n').map(l => l.replace(/[*_]/g, '').trim()).find(Boolean).replace(/&amp;/g, '&');
-      const lead = ((text.match(/Name:\*?\s*-?\s*(.*)/) || [])[1] || '').trim();
-      if (/^test\b/i.test(lead) || /^snapshot/i.test(client)) continue;
-      const contact = (text.match(/contacts\/detail\/(\w+)/) || [])[1] || lead || m.ts;
+      // "New Consultation Booked" then the company on line 2 (older format: company first)
+      const lines = text.split('\n').map(l => l.replace(/[*_]/g, '').trim()).filter(Boolean);
+      const isNew = /^new consultation booked/i.test(lines[0] || '');
+      if (!(isNew || /has booked an appointment/i.test(text)) || auDay(new Date(m.ts * 1000)) !== today) continue;
+      const client = String(lines[isNew ? 1 : 0] || '').replace(/&amp;/g, '&');
+      const field = label => ((text.match(new RegExp(label + ':\\*?[ \\t]*-?[ \\t]*(.*)', 'i')) || [])[1] || '').replace(/[*_]/g, '').trim();
+      const lead = field('Name');
+      if (!client || /^test\b/i.test(lead) || /^(test|snapshot)/i.test(client)) continue;
+      const contact = (text.match(/contacts\/detail\/(\w+)/) || [])[1] || field('Phone').replace(/\D/g, '').slice(-9) || lead || m.ts;
       const key = norm(client) + '|' + contact;
       if (!seen.has(key)) { seen.add(key); list.push(client); }
     }
     return list;
   }
+
+  function tally(messages, day) {
+    const by = {}, other = {};
+    for (const client of parse(messages, day)) {
+      const key = norm(client);
+      const agent = agents.map[ALIASES[key] || key];
+      const bucket = ['Rose', 'Ayessa', 'Rachel'].includes(agent) ? (by[agent] = by[agent] || {}) : other;
+      bucket[client] = (bucket[client] || 0) + 1;
+    }
+    return { by, other };
+  }
+  window.tallySlackDay = tally; // for checking a past day
 
   async function refresh() {
     const token = localStorage.getItem('qj_slack_token');
@@ -57,13 +73,7 @@
       }
       const data = await (await fetch(`${PROXY_URL}?service=slack_history&channel=${channel}&token=${encodeURIComponent(token)}`)).json();
       if (!data.ok) throw new Error(data.error);
-      const today = auDay(new Date()), by = {}, other = {};
-      for (const client of parse(data.messages || [], today)) {
-        const key = norm(client);
-        const agent = agents.map[ALIASES[key] || key];
-        const bucket = ['Rose', 'Ayessa', 'Rachel'].includes(agent) ? (by[agent] = by[agent] || {}) : other;
-        bucket[client] = (bucket[client] || 0) + 1;
-      }
+      const today = auDay(new Date()), { by, other } = tally(data.messages || [], today);
       state = { status: 'ok', today, by, other, at: new Date() };
     } catch (e) {
       // keep the last good numbers if only this poll failed
