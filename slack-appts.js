@@ -1,6 +1,7 @@
-// "Appts booked today" from Slack #booked-appointments (posted by the Make automation, client name on line 1)
+// "Appts booked today" from Slack #booking-alerts (posted by the Make automation, client name on line 1)
 (() => {
-  const CHANNEL = 'C04RZJSP47P';
+  const CHANNEL_NAME = 'booking-alerts';
+  let channel = null;
   const CLIENTS = '1wA5UlvTW0gQqqEL0rJNjHz3191ggmAAqXno9T-_yErw';
   const OVERRIDES = { 'caton construction': 'Rose' }; // sheet says Ayessa but Rose manages them
   const ALIASES = {
@@ -48,7 +49,13 @@
     busy = true;
     try {
       if (!agents || Date.now() - agents.at > 600000) agents = { at: Date.now(), map: await loadAgents() };
-      const data = await (await fetch(`${PROXY_URL}?service=slack_history&channel=${CHANNEL}&token=${encodeURIComponent(token)}`)).json();
+      if (!channel) {
+        const list = await (await fetch(`${PROXY_URL}?service=slack_channels&token=${encodeURIComponent(token)}`)).json();
+        if (!list.ok) throw new Error(list.error);
+        channel = (list.channels || []).find(c => c.name === CHANNEL_NAME)?.id;
+        if (!channel) throw new Error('channel_not_found');
+      }
+      const data = await (await fetch(`${PROXY_URL}?service=slack_history&channel=${channel}&token=${encodeURIComponent(token)}`)).json();
       if (!data.ok) throw new Error(data.error);
       const today = auDay(new Date()), by = {}, other = {};
       for (const client of parse(data.messages || [], today)) {
@@ -68,8 +75,8 @@
 
   const names = o => Object.entries(o).map(([n, c]) => `${esc(n)}${c > 1 ? ' ×' + c : ''}`).join('<br>');
   const SLACK_HELP = {
-    not_in_channel: 'Type /invite @your-bot in #booked-appointments',
-    channel_not_found: 'Type /invite @your-bot in #booked-appointments',
+    not_in_channel: 'Type /invite @your-bot in #booking-alerts',
+    channel_not_found: 'Type /invite @your-bot in #booking-alerts',
     missing_scope: 'The Slack bot needs the channels:history and groups:history scopes',
     invalid_auth: 'The saved Slack token no longer works',
   };
@@ -100,6 +107,7 @@
     if (!token || !token.trim()) return;
     localStorage.setItem('qj_slack_token', token.trim());
     state = { status: 'loading' };
+    channel = null;
     paint();
     refresh();
   };
