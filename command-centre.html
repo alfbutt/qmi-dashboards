@@ -2512,7 +2512,7 @@ async function fetchApptsData() {
     for(let i=1;i<rows.length;i++) {
       const row = rows[i];
       const name = String(row[0]||'').trim();
-      const agent = String(row[1]||'').trim();
+      const agent = String(row[1]||'').trim().replace(/^Jules$/,'Rose');  // sheet still says Jules
       if(!name || !agent) continue;
       if(name.includes('▶') || name.includes('TOTAL') || name.includes('GRAND')) continue;
       if(agent !== 'Rose' && agent !== 'Ayessa' && agent !== 'Ayesa' && agent !== 'Rachel') continue;
@@ -9476,11 +9476,16 @@ window.cbSetFilter        = cbSetFilter;
 window.cbClearSetup       = cbClearSetup;
 
 // Initial load — restore from cloud backup first, then fetch live data
+// ?hub=calls|appointments|overview — the Agent Hub shows these screens so both stay identical
+const HUB_VIEW = ['calls','appointments','overview'].find(v => v === new URLSearchParams(location.search).get('hub'));
+if (HUB_VIEW) document.head.insertAdjacentHTML('beforeend', '<style>.sidebar,.mob-ham,.mob-overlay,#finChatWrap,#msPicker{display:none!important}.content-wrap{margin-left:0!important}.main{padding-top:1rem!important}</style>');
+
 ghLoad().finally(() => loadAll(false));
 
 // Bootstrap sidebar nav — start on CEO overview
 _renderSidebarNav();
-switchMain('ceo');
+if (HUB_VIEW) { switchMain('fulfilment'); switchSub(HUB_VIEW); }
+else switchMain('ceo');
 
 // Auto-refresh every 5 minutes — matches Apps Script
 setInterval(()=>loadAll(true), 5*60*1000);
@@ -12230,6 +12235,7 @@ function _ghToken() {
 }
 
 async function ghSave() {
+  if (HUB_VIEW) return;
   if (_ghBusy) { clearTimeout(_ghTimer); _ghTimer = setTimeout(ghSave, 3000); return; }
   _ghBusy = true;
   try {
@@ -12274,7 +12280,7 @@ async function ghSave() {
 }
 
 function ghScheduleSave() {
-  if (_ghLoading) return; // don't queue saves while restoring from cloud
+  if (_ghLoading || HUB_VIEW) return; // don't queue saves while restoring from cloud
   clearTimeout(_ghTimer);
   _ghTimer = setTimeout(ghSave, 5000);
 }
@@ -12297,7 +12303,7 @@ async function ghLoad() {
     const _origSet = Storage.prototype.setItem.bind(localStorage);
     let restored = 0;
     for (const [k, v] of Object.entries(backup)) {
-      if (!k.startsWith('qj_') || k === 'qj_gh_token' || v === null) continue;
+      if (!k.startsWith('qj_') || /token|_key$/.test(k) || v === null) continue;
       try { _origSet(k, v); restored++; } catch(_) {}
     }
     if (restored > 0) _ghShowBanner(`☁ Restored ${restored} keys from cloud backup`);
