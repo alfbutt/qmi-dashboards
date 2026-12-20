@@ -12167,6 +12167,7 @@ function _backupData() {
     const data = {};
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
+      if (key === 'qjstore_pass') continue; // never write the storage password into a file
       data[key] = localStorage.getItem(key);
     }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });

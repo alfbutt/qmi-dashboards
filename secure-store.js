@@ -3,7 +3,7 @@
   if (new URLSearchParams(location.search).has('hub')) return; // Agent Hub views never touch the store
   const URL_ = 'https://script.google.com/macros/s/AKfycbw4D4zgoQn4gN8xmZGjvkoYYu4vIu2AKF3OciLGp39uCFthBmcMjcRFgnRp_knv1Ea-kQ/exec';
   const SEEN = 'qjstore_seen';   // fingerprints of what Drive held at the last sync
-  const PASS = 'qjstore_pass';   // sessionStorage only: gone when the tab is closed
+  const PASS = 'qjstore_pass';   // typed once per computer, never uploaded or backed up
   const MAX_DELETES = 5;         // more than this at once is treated as a wipe, not an edit
 
   let ready = false, busy = false, pill;
@@ -21,7 +21,7 @@
   const remember = data => localStorage.setItem(SEEN, JSON.stringify(Object.fromEntries(Object.entries(data).map(([k, v]) => [k, hash(v)]))));
 
   async function call(body) {
-    const res = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...body, password: sessionStorage.getItem(PASS) }) });
+    const res = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...body, password: localStorage.getItem(PASS) }) });
     const out = await res.json();
     if (!out.ok) throw new Error(out.error);
     return out;
@@ -54,7 +54,7 @@
     box.querySelector('button[type=button]').onclick = () => box.remove();
     box.onsubmit = e => {
       e.preventDefault();
-      sessionStorage.setItem(PASS, box.querySelector('input').value);
+      localStorage.setItem(PASS, box.querySelector('input').value);
       box.remove();
       connect();
     };
@@ -64,7 +64,7 @@
 
   function fail(e) {
     if (e.message === 'wrong_password') {
-      sessionStorage.removeItem(PASS);
+      localStorage.removeItem(PASS);
       ready = false;
       status('Connect private storage', '#b45309');
       return ask('That password did not match. Try again.');
@@ -132,9 +132,11 @@
   }
 
   function start() {
-    setInterval(() => (ready ? sync() : sessionStorage.getItem(PASS) && connect()), 5000);
+    const typed = sessionStorage.getItem(PASS); // typed in this tab before it was remembered
+    if (typed) { localStorage.setItem(PASS, typed); sessionStorage.removeItem(PASS); }
+    setInterval(() => (ready ? sync() : localStorage.getItem(PASS) && connect()), 5000);
     document.addEventListener('visibilitychange', sync);
-    if (sessionStorage.getItem(PASS)) return connect();
+    if (localStorage.getItem(PASS)) return connect();
     status('Connect private storage', '#b45309');
     if (seen()) ask(); // this browser is already set up, so ask straight away
   }
