@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="sheet-backup.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Quality Jobs · Command Centre</title>
 <!-- PWA -->
@@ -3045,7 +3046,7 @@ const NAV_STRUCTURE = {
     icon: '👑',
     subs: [
       { id: 'ceo-overview',      label: 'Overview'          },
-      { id: 'finance',           label: 'Finance'           },
+      { id: 'finance',           label: 'Manual Finance'    },
       { id: 'finance-bank',      label: 'Bank & P&L'        },
       { id: 'ceo-data',          label: '📊 Data Across All Clients' },
     ],
@@ -3203,7 +3204,7 @@ function switchPage(page) {
   if (page === 'ceo-agents')    renderCEOAgents();
   if (page === 'ceo-speed')     renderSpeedToLead();
   if (page === 'invoices')      renderInvoicePage();
-  if (page === 'finance-bank')  renderFinanceBankPage();
+  if (page === 'finance-bank')  renderLivePnl();
 
   // Hide fixed overlays when pitch canvas is active (they bleed over the iframe)
   const isPitch = page === 'pitch-canvas';
@@ -13715,6 +13716,20 @@ function _bankDelAndRefresh(id, currentTab) {
   _bankDeleteTx(id);
   _bankRenderCatTab(currentTab);
   _bankRenderPL();
+}
+
+// The live P&L is a Cursor canvas linked to the bank. Cursor does not allow it inside another site, so it opens in its own tab.
+const LIVE_PNL_URL = 'https://cursor.com/canvas/store-bbfde50c-9d45-4a95-a85f-e22b26af2e3c/2258fcb0-7000-47f2-b07c-2e676d609284';
+function renderLivePnl() {
+  const el = document.getElementById('app-finance-bank');
+  if (!el) return;
+  el.innerHTML = `
+    <div style="font-size:1.4rem;font-weight:900;letter-spacing:-0.04em;margin-bottom:1rem">Bank &amp; P&amp;L</div>
+    <div style="background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:1.5rem;max-width:560px">
+      <div style="font-size:0.95rem;font-weight:800;margin-bottom:0.35rem">Your live P&amp;L</div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:1.1rem">Linked to your bank, updating in real time. It opens in its own tab; sign in to Cursor if asked.</div>
+      <a href="${LIVE_PNL_URL}" target="_blank" rel="noopener" style="display:inline-block;background:var(--nav-bg);color:var(--nav-text);font-weight:700;font-size:0.8rem;padding:11px 18px;border-radius:8px;text-decoration:none">Open live P&amp;L ↗</a>
+    </div>`;
 }
 
 function renderFinanceBankPage() {
