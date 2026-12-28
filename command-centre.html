@@ -3037,7 +3037,7 @@ function switchOverviewPeriod(days) {
 // ════════════════════════════════════════════════
 // ── TWO-LEVEL NAV ──────────────────────────────
 // Ordered list for sidebar rendering
-const NAV_ORDER = ['ceo','growth','pm','onboarding','intelligence','fulfilment','tools'];
+const NAV_ORDER = ['ceo','growth','pm','intelligence','fulfilment','tools'];
 
 const NAV_STRUCTURE = {
   ceo: {
@@ -3104,6 +3104,7 @@ const NAV_STRUCTURE = {
       { id: 'pm-ob-deck',   label: '🎯 Onboarding Deck' },
       { id: 'pitch-canvas', label: '🎯 Pitch Canvas' },
       { id: 'ceo-agents',   label: 'Agents' },
+      { id: 'onboarding',   label: 'Onboarding Form' },
     ],
     default: 'pm-ob-deck'
   },
@@ -13957,8 +13958,7 @@ if ('serviceWorker' in navigator) {
 </div>
 
 <script src="overall-data.js"></script>
-<script src="client-tickets.js?v=1"></script>
+<script src="client-tickets.js?v=2"></script>
 <script src="slack-appts.js?v=4"></script>
-<script src="secure-store.js?v=4"></script>
 </body>
 </html>
