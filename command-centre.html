@@ -3035,7 +3035,7 @@ function switchOverviewPeriod(days) {
 // ════════════════════════════════════════════════
 // ── TWO-LEVEL NAV ──────────────────────────────
 // Ordered list for sidebar rendering
-const NAV_ORDER = ['ceo','growth','pm','onboarding','intelligence','fulfilment'];
+const NAV_ORDER = ['ceo','growth','pm','onboarding','intelligence','fulfilment','tools'];
 
 const NAV_STRUCTURE = {
   ceo: {
@@ -3067,10 +3067,7 @@ const NAV_STRUCTURE = {
     subs: [
       { id: 'pm-onboarding',  label: '🆕 New Client Onboarding' },
       { id: 'pm-offboarding', label: '🔴 Client Offboarding' },
-      { id: 'pm-media',     label: 'Client Creative Fulfilment' },
       { id: 'pm-onboarder', label: 'Onboarder' },
-      { id: 'pm-csm',       label: 'CSM' },
-      { id: 'pm-ob-deck',  label: '🎯 Onboarding Deck' },
     ],
     default: 'pm-onboarding'
   },
@@ -3101,6 +3098,14 @@ const NAV_STRUCTURE = {
       { id: 'qmi-brain',  label: 'QMI Brain' },
     ],
     default: 'assistant'
+  },
+  tools: {
+    label: 'Tools',
+    icon: '🧰',
+    subs: [
+      { id: 'pm-ob-deck', label: '🎯 Onboarding Deck' },
+    ],
+    default: 'pm-ob-deck'
   },
   fulfilment: {
     label: 'Call Centre',
